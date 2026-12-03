@@ -1,0 +1,161 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { AppRoutes } from '@/App';
+
+function renderApp(initialEntries: string[] = ['/']) {
+  return render(
+    <MemoryRouter initialEntries={initialEntries}>
+      <AppRoutes />
+    </MemoryRouter>,
+  );
+}
+
+describe('Vignette Persona core user flows', () => {
+  it('renders 4 personas on home and loads persona-specific scenarios', async () => {
+    const user = userEvent.setup();
+    renderApp(['/']);
+
+    expect(screen.getByRole('button', { name: /职场人/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /在校学生/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /家庭主理人/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /青少年 \/ 儿童/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /职场人/ }));
+    const workplacePrompt = screen.getByTestId('question-prompt').textContent;
+    expect(workplacePrompt).toContain('会议');
+
+    // Return home and switch to youth (no answered questions yet, switches directly)
+    await user.click(screen.getByRole('button', { name: '返回首页' }));
+    await user.click(screen.getByRole('button', { name: /青少年 \/ 儿童/ }));
+    const youthPrompt = screen.getByTestId('question-prompt').textContent;
+    expect(youthPrompt).not.toBe(workplacePrompt);
+    expect(youthPrompt).not.toContain('会议');
+  });
+
+  it('toggles transparent mode live and disables auto-advance when enabled', async () => {
+    const user = userEvent.setup();
+    renderApp(['/']);
+
+    await user.click(screen.getByRole('button', { name: /职场人/ }));
+    expect(screen.queryByTestId('transparent-inspector')).not.toBeInTheDocument();
+
+    const toggle = screen.getByRole('button', { name: /透明模式/ });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+    const inspector = screen.getByTestId('transparent-inspector');
+    expect(inspector).toHaveTextContent('E / I');
+    expect(inspector).toHaveTextContent('权重 ×3');
+    expect(inspector).toHaveTextContent('待作答');
+
+    // Choosing option while transparent mode is ON shows delta and stays on Q01
+    await user.click(screen.getByRole('button', { name: '非常像 A' }));
+    expect(screen.getByTestId('transparent-inspector')).toHaveTextContent('本题贡献 E +6');
+    expect(screen.getByText('Q01')).toBeInTheDocument();
+
+    // Closing transparent mode removes inspector immediately
+    await user.click(screen.getByRole('button', { name: /透明模式/ }));
+    await waitFor(() => {
+      expect(screen.queryByTestId('transparent-inspector')).not.toBeInTheDocument();
+    });
+  });
+
+  it('enforces 2 skips per dimension and restores quota when re-answered', async () => {
+    const user = userEvent.setup();
+    renderApp(['/']);
+
+    // Enable transparent mode so advancing is manual and deterministic
+    await user.click(screen.getByRole('button', { name: /透明模式/ }));
+    await user.click(screen.getByRole('button', { name: /在校学生/ }));
+
+    // Q01 (EI #1): skip -> remaining 1/2
+    expect(screen.getByTestId('skip-quota')).toHaveTextContent('2/2');
+    await user.click(screen.getByRole('button', { name: /不适合我/ }));
+    expect(screen.getByTestId('skip-quota')).toHaveTextContent('1/2');
+
+    // Move through Q02 (SN), Q03 (TF), Q04 (JP) to Q05 (EI #2)
+    for (let i = 0; i < 3; i += 1) {
+      await user.click(screen.getByRole('button', { name: '下一题' }));
+      await user.click(screen.getByRole('button', { name: '偏像 A' }));
+    }
+    await user.click(screen.getByRole('button', { name: '下一题' }));
+    expect(screen.getByText('Q05')).toBeInTheDocument();
+
+    // Skip EI #2 -> remaining 0/2
+    await user.click(screen.getByRole('button', { name: /不适合我/ }));
+    expect(screen.getByTestId('skip-quota')).toHaveTextContent('0/2');
+
+    // Move through Q06, Q07, Q08 to Q09 (EI #3)
+    for (let i = 0; i < 3; i += 1) {
+      await user.click(screen.getByRole('button', { name: '下一题' }));
+      await user.click(screen.getByRole('button', { name: '偏像 B' }));
+    }
+    await user.click(screen.getByRole('button', { name: '下一题' }));
+    expect(screen.getByText('Q09')).toBeInTheDocument();
+
+    // EI #3 skip button must be disabled at 0/2
+    const skipBtnAtThird = screen.getByRole('button', { name: /不适合我/ });
+    expect(skipBtnAtThird).toBeDisabled();
+    expect(screen.getByTestId('skip-quota')).toHaveTextContent('0/2');
+
+    // Navigate back 4 steps to Q05 (EI #2) and choose an answer -> quota restores to 1/2
+    for (let i = 0; i < 4; i += 1) {
+      await user.click(screen.getByRole('button', { name: '上一题' }));
+    }
+    expect(screen.getByText('Q05')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '非常像 A' }));
+    expect(screen.getByTestId('skip-quota')).toHaveTextContent('1/2');
+  });
+
+  it('completes 36 questions, keeps ledger collapsed initially, and expands full audit rows', async () => {
+    const user = userEvent.setup();
+    renderApp(['/']);
+
+    // Turn on transparent mode for deterministic manual stepping
+    await user.click(screen.getByRole('button', { name: /透明模式/ }));
+    await user.click(screen.getByRole('button', { name: /家庭主理人/ }));
+
+    // Skip Q01 (EI #1), answer remaining 35 questions
+    await user.click(screen.getByRole('button', { name: /不适合我/ }));
+    await user.click(screen.getByRole('button', { name: '下一题' }));
+
+    for (let idx = 1; idx < 36; idx += 1) {
+      await user.click(screen.getByRole('button', { name: idx % 2 === 0 ? '偏像 A' : '非常像 B' }));
+      if (idx < 35) {
+        await user.click(screen.getByRole('button', { name: '下一题' }));
+      }
+    }
+
+    await user.click(screen.getByRole('button', { name: '查看结果' }));
+
+    const typeCode = screen.getByTestId('result-type-code').textContent ?? '';
+    expect(typeCode).toMatch(/^[EI][SN][TF][JP]$/);
+
+    // Ledger is collapsed by default
+    const ledgerTrigger = screen.getByRole('button', { name: /完整计分账单/ });
+    expect(ledgerTrigger).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByTestId('scoring-ledger-panel')).not.toBeInTheDocument();
+
+    // Expand ledger and inspect all 36 entries + skip badge + dimension tab filter
+    await user.click(ledgerTrigger);
+    expect(ledgerTrigger).toHaveAttribute('aria-expanded', 'true');
+    const panel = screen.getByTestId('scoring-ledger-panel');
+    expect(within(panel).getAllByTestId('ledger-row')).toHaveLength(36);
+    expect(panel).toHaveTextContent('已跳过 · 分母剔除');
+
+    await user.click(within(panel).getByRole('tab', { name: 'E–I' }));
+    expect(within(panel).getAllByTestId('ledger-row')).toHaveLength(9);
+  });
+
+  it('renders clean empty state with start action for unknown result id', async () => {
+    const user = userEvent.setup();
+    renderApp(['/result/nonexistent']);
+
+    expect(screen.getByText('未找到对应结果')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '开始测评' }));
+    expect(screen.getByRole('button', { name: /职场人/ })).toBeInTheDocument();
+  });
+});

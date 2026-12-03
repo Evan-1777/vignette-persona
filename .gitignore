@@ -1,0 +1,13 @@
+.env
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.wrangler/
+temp/
+.agents/
+.codebuddy/
+.codegraph/
+.dsh/
+AGENTS.md
