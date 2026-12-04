@@ -6,6 +6,8 @@
     font-family: var(--font-sans);
     background-color: var(--surface-canvas);
     color: var(--label-primary);
+    scrollbar-gutter: stable;
+    -webkit-tap-highlight-color: transparent;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -21,10 +23,20 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--label-primary);
+  }
+
   *:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+.canvas-backdrop {
+  background-image: var(--canvas-glow);
+  background-repeat: no-repeat;
 }
 
 /* Layer 2 floating toolbar only — never apply to Layer 1 content cards */
@@ -33,10 +45,12 @@
   backdrop-filter: saturate(180%) blur(24px);
   -webkit-backdrop-filter: saturate(180%) blur(24px);
   border-bottom: 1px solid var(--border-glass);
+  box-shadow: var(--highlight-surface), 0 1px 0 var(--border-glass);
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .glass-toolbar {
+  .glass-toolbar,
+  .dialog-overlay-blur {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
@@ -44,6 +58,37 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes dialog-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dialog-modal-in {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@keyframes dialog-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

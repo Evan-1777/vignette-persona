@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { AppRoutes } from '@/App';
+import { getPersonaPortrait } from '@/data/portraits';
 
 function renderApp(initialEntries: string[] = ['/']) {
   return render(
@@ -148,6 +149,48 @@ describe('Vignette Persona core user flows', () => {
 
     await user.click(within(panel).getByRole('tab', { name: 'E–I' }));
     expect(within(panel).getAllByTestId('ledger-row')).toHaveLength(9);
+
+    // HistorySheet focuses container (not close button) and renders portrait title
+    await user.click(screen.getByRole('button', { name: '历史记录' }));
+    const historyDialog = screen.getByRole('dialog', { name: '历史记录' });
+    expect(historyDialog).toHaveFocus();
+    expect(within(historyDialog).getByRole('button', { name: '关闭' })).not.toHaveFocus();
+    expect(historyDialog).toHaveTextContent(getPersonaPortrait(typeCode, 'homemaker').title);
+  });
+
+  it('opens QuestionJumpPopover from TopBar, pauses shortcuts, disables locked cells, and jumps to answered questions', async () => {
+    const user = userEvent.setup();
+    renderApp(['/']);
+
+    await user.click(screen.getByRole('button', { name: /透明模式/ }));
+    await user.click(screen.getByRole('button', { name: /职场人/ }));
+
+    // Subpage TopBar has only one home-navigation button
+    expect(screen.getAllByRole('button', { name: '返回首页' })).toHaveLength(1);
+
+    await user.click(screen.getByRole('button', { name: '非常像 A' }));
+    await user.click(screen.getByRole('button', { name: '下一题' }));
+    expect(screen.getByText('Q02')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /打开题号跳转/ }));
+    const jumpDialog = screen.getByRole('dialog', { name: '题号跳转' });
+    expect(jumpDialog).toHaveFocus();
+    expect(within(jumpDialog).getByRole('button', { name: /第 5 题/ })).toBeDisabled();
+
+    // Shortcuts must not trigger underlying choice while jump dialog is open; Escape closes it
+    await user.keyboard('1');
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog', { name: '题号跳转' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '非常像 A' })).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(screen.getByRole('button', { name: /打开题号跳转/ }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: '题号跳转' })).getByRole('button', {
+        name: /第 1 题/,
+      }),
+    );
+    expect(screen.queryByRole('dialog', { name: '题号跳转' })).not.toBeInTheDocument();
+    expect(screen.getByText('Q01')).toBeInTheDocument();
   });
 
   it('renders clean empty state with start action for unknown result id', async () => {

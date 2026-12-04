@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { Check, ChevronLeft, ChevronRight, SkipForward } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, SkipForward } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Navigate, useNavigate } from 'react-router';
 import { TransparentInspector } from '@/components/quiz/TransparentInspector';
@@ -17,6 +17,35 @@ import { useAssessment } from '@/store/AssessmentContext';
 
 const CHOICE_LEVELS: readonly ChoiceLevel[] = ['strongA', 'leanA', 'leanB', 'strongB'] as const;
 const AUTO_ADVANCE_MS = 180;
+
+function StrengthGlyph({ strong, selected }: { strong: boolean; selected: boolean }) {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      aria-hidden="true"
+      className={cn(
+        'shrink-0',
+        selected
+          ? strong
+            ? 'text-[var(--accent-foreground)]'
+            : 'text-[var(--accent-text)]'
+          : 'text-[var(--label-tertiary)]',
+      )}
+    >
+      {strong ? (
+        <>
+          <circle cx="6" cy="6" r="4.5" stroke="currentColor" strokeWidth="1.4" />
+          <circle cx="6" cy="6" r="2.2" fill="currentColor" />
+        </>
+      ) : (
+        <circle cx="6" cy="6" r="2.5" fill="currentColor" />
+      )}
+    </svg>
+  );
+}
 
 export function QuizPage() {
   const {
@@ -39,10 +68,23 @@ export function QuizPage() {
     }
   }, []);
 
-  useEffect(() => clearPendingAdvance, [clearPendingAdvance]);
-
   const total = activeQuestions.length;
   const currentIndex = activeSession ? Math.min(activeSession.currentIndex, total - 1) : 0;
+
+  const [navState, setNavState] = useState<{ index: number; direction: 1 | -1 }>({
+    index: currentIndex,
+    direction: 1,
+  });
+  if (currentIndex !== navState.index) {
+    setNavState({
+      index: currentIndex,
+      direction: currentIndex > navState.index ? 1 : -1,
+    });
+  }
+
+  // 切题或卸载时清理未触发的自动跳题定时器，防止与 TopBar 题号跳转浮层产生竞态
+  useEffect(() => clearPendingAdvance, [clearPendingAdvance, currentIndex]);
+
   const currentQuestion = activeSession ? activeQuestions[currentIndex] : undefined;
   const currentAnswer =
     activeSession && currentQuestion ? activeSession.answers[currentQuestion.id] : undefined;
@@ -62,6 +104,7 @@ export function QuizPage() {
       }
       advanceTimerRef.current = window.setTimeout(() => {
         advanceTimerRef.current = null;
+        if (document.querySelector('[role="dialog"]')) return;
         goToQuestion(nextIndex);
       }, AUTO_ADVANCE_MS);
     },
@@ -166,23 +209,15 @@ export function QuizPage() {
   const allowSkip = canSkipQuestion(activeQuestions, activeSession.answers, currentQuestion.id);
   const isSkipped = currentAnswer?.kind === 'skipped';
   const selectedLevel = currentAnswer?.kind === 'choice' ? currentAnswer.level : null;
+  const isSideA = selectedLevel === 'strongA' || selectedLevel === 'leanA';
+  const isSideB = selectedLevel === 'strongB' || selectedLevel === 'leanB';
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-9">
       <div className="space-y-4">
-        <AnimatePresence initial={false}>
-          {transparentMode && (
-            <TransparentInspector
-              question={currentQuestion}
-              questions={activeQuestions}
-              answers={activeSession.answers}
-            />
-          )}
-        </AnimatePresence>
-
         <motion.div
           key={currentQuestion.id}
-          initial={{ opacity: 0, x: 8 }}
+          initial={{ opacity: 0, x: navState.direction * 10 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
         >
@@ -199,8 +234,22 @@ export function QuizPage() {
             </h1>
 
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)]/70 p-4">
-                <div className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--surface-card)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--label-primary)]">
+              <div
+                className={cn(
+                  'rounded-[14px] border p-4 transition-all duration-150',
+                  isSideA
+                    ? 'border-[var(--accent)]/55 bg-[var(--accent-softer)] shadow-[inset_0_0_0_1px_var(--accent-soft)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-well)]',
+                )}
+              >
+                <div
+                  className={cn(
+                    'inline-flex h-6 w-6 items-center justify-center rounded-md border text-xs font-semibold transition-colors',
+                    isSideA
+                      ? 'border-transparent bg-[var(--accent)] text-[var(--accent-foreground)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--label-primary)]',
+                  )}
+                >
                   A
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-[var(--label-primary)]">
@@ -208,8 +257,22 @@ export function QuizPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-secondary)]/70 p-4">
-                <div className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-[var(--surface-card)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--label-primary)]">
+              <div
+                className={cn(
+                  'rounded-[14px] border p-4 transition-all duration-150',
+                  isSideB
+                    ? 'border-[var(--accent)]/55 bg-[var(--accent-softer)] shadow-[inset_0_0_0_1px_var(--accent-soft)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--surface-well)]',
+                )}
+              >
+                <div
+                  className={cn(
+                    'inline-flex h-6 w-6 items-center justify-center rounded-md border text-xs font-semibold transition-colors',
+                    isSideB
+                      ? 'border-transparent bg-[var(--accent)] text-[var(--accent-foreground)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--label-primary)]',
+                  )}
+                >
                   B
                 </div>
                 <p className="mt-2.5 text-sm leading-relaxed text-[var(--label-primary)]">
@@ -223,8 +286,9 @@ export function QuizPage() {
               aria-label="倾向选择"
               className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
             >
-              {CHOICE_LEVELS.map((level) => {
+              {CHOICE_LEVELS.map((level, index) => {
                 const isSelected = selectedLevel === level;
+                const isStrong = level === 'strongA' || level === 'strongB';
                 return (
                   <button
                     key={level}
@@ -232,14 +296,29 @@ export function QuizPage() {
                     aria-pressed={isSelected}
                     onClick={() => handleChoose(level)}
                     className={cn(
-                      'relative flex min-h-12 items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.98] cursor-pointer',
+                      'relative flex min-h-12 items-center justify-center gap-1.5 rounded-[13px] border px-3 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.98] cursor-pointer',
                       isSelected
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-xs'
-                        : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--label-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-secondary)]/60',
+                        ? isStrong
+                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(0,113,227,0.22)]'
+                          : 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-2xs'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--label-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-well)]',
                     )}
                   >
-                    {isSelected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    <StrengthGlyph strong={isStrong} selected={isSelected} />
                     <span>{CHOICE_LABELS[level]}</span>
+                    <kbd
+                      aria-hidden="true"
+                      className={cn(
+                        'tabular-nums pointer-events-none absolute top-1.5 right-1.5 hidden sm:inline-flex h-4 min-w-4 items-center justify-center rounded px-1 font-mono text-[10px] font-medium',
+                        isSelected && isStrong
+                          ? 'bg-white/20 text-white'
+                          : isSelected
+                            ? 'bg-[var(--accent)]/15 text-[var(--accent-text)]'
+                            : 'bg-[var(--surface-well)] text-[var(--label-tertiary)]',
+                      )}
+                    >
+                      {index + 1}
+                    </kbd>
                   </button>
                 );
               })}
@@ -249,12 +328,13 @@ export function QuizPage() {
 
         <nav
           aria-label="题目导航"
-          className="flex items-center justify-between gap-3 pt-1"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 shadow-[var(--highlight-surface),var(--shadow-card)]"
         >
           <IconButton
             label="上一题"
             disabled={currentIndex === 0}
             onClick={handlePrev}
+            className="border border-[var(--border-subtle)]"
             icon={<ChevronLeft className="h-5 w-5" aria-hidden="true" />}
           />
 
@@ -275,7 +355,7 @@ export function QuizPage() {
             <span>{isSkipped ? '已跳过' : '不适合我'}</span>
             <span
               data-testid="skip-quota"
-              className="rounded-md bg-[var(--surface-secondary)] px-1.5 py-0.5 text-xs text-[var(--label-secondary)]"
+              className="rounded-md bg-[var(--surface-well)] px-1.5 py-0.5 text-xs text-[var(--label-secondary)]"
             >
               {skipUsage.remaining}/{skipUsage.limit}
             </span>
@@ -295,10 +375,21 @@ export function QuizPage() {
               label="下一题"
               disabled={currentAnswer === undefined}
               onClick={handleNext}
+              className="border border-[var(--border-subtle)]"
               icon={<ChevronRight className="h-5 w-5" aria-hidden="true" />}
             />
           )}
         </nav>
+
+        <AnimatePresence initial={false}>
+          {transparentMode && (
+            <TransparentInspector
+              question={currentQuestion}
+              questions={activeQuestions}
+              answers={activeSession.answers}
+            />
+          )}
+        </AnimatePresence>
       </div>
     </main>
   );

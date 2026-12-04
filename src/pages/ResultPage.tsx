@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, RotateCcw, Users } from 'lucide-react';
+import { Check, Copy, RotateCcw, Scale, Users } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router';
-import { PersonaIcon } from '@/components/PersonaIcon';
+import { PERSONA_TINT_CLASSES, PersonaIcon } from '@/components/PersonaIcon';
 import { DimensionBar } from '@/components/result/DimensionBar';
 import { ScoringLedger } from '@/components/result/ScoringLedger';
 import { Button } from '@/components/ui/Button';
@@ -10,6 +10,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { getPersonaMeta } from '@/data/personas';
 import { getPersonaPortrait } from '@/data/portraits';
 import { formatResultMarkdown } from '@/domain/scoring';
+import { cn } from '@/lib/cn';
 import { useAssessment } from '@/store/AssessmentContext';
 
 export function ResultPage() {
@@ -72,30 +73,40 @@ export function ResultPage() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-12">
-      <Card>
+    <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-11">
+      <Card className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[var(--accent)]/45 to-transparent"
+        />
         <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface-secondary)] px-2.5 py-1 text-xs font-medium text-[var(--label-secondary)]">
+          <div className="min-w-0">
+            <div
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium',
+                PERSONA_TINT_CLASSES[persona.id],
+              )}
+            >
               <PersonaIcon name={persona.iconName} className="h-3.5 w-3.5" />
               <span>{persona.label}</span>
             </div>
-            <div className="mt-3 flex flex-wrap items-baseline gap-3">
+            <div className="mt-3.5 flex flex-wrap items-baseline gap-3">
               <h1
                 data-testid="result-type-code"
-                className="tabular-nums text-5xl sm:text-6xl font-bold tracking-tight text-[var(--label-primary)]"
+                className="tabular-nums text-5xl sm:text-[56px] font-bold leading-none tracking-[-0.03em] text-[var(--label-primary)]"
               >
                 {record.result.typeCode}
               </h1>
-              <span className="text-lg sm:text-xl font-semibold text-[var(--label-secondary)]">
+              <span className="text-lg sm:text-xl font-semibold tracking-tight text-[var(--label-secondary)]">
                 {portrait.title}
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1">
+          <div className="inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-well)] p-0.5">
             <IconButton
               label={copied ? '已复制摘要' : '复制摘要'}
+              size="sm"
               active={copied}
               onClick={handleCopySummary}
               icon={
@@ -106,13 +117,17 @@ export function ResultPage() {
                 )
               }
             />
+            <span className="h-4 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
             <IconButton
               label="重测当前身份"
+              size="sm"
               onClick={handleRetest}
               icon={<RotateCcw className="h-4 w-4" aria-hidden="true" />}
             />
+            <span className="h-4 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
             <IconButton
               label="切换身份"
+              size="sm"
               onClick={() => navigate('/')}
               icon={<Users className="h-4 w-4" aria-hidden="true" />}
             />
@@ -135,14 +150,18 @@ export function ResultPage() {
           {portrait.summary}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
           {portrait.strengths.map((item) => (
-            <span
+            <div
               key={item}
-              className="rounded-lg bg-[var(--surface-secondary)] px-3 py-1.5 text-xs font-medium text-[var(--label-secondary)]"
+              className="flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-well)] px-3 py-2.5 text-xs font-medium leading-relaxed text-[var(--label-primary)]"
             >
-              {item}
-            </span>
+              <Check
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]"
+                aria-hidden="true"
+              />
+              <span>{item}</span>
+            </div>
           ))}
         </div>
 
@@ -158,10 +177,13 @@ export function ResultPage() {
           ))}
         </ul>
 
-        <p className="mt-4 rounded-xl bg-[var(--surface-secondary)]/70 px-3.5 py-2.5 text-xs leading-relaxed text-[var(--label-secondary)]">
-          <span className="font-semibold text-[var(--label-primary)]">平衡提示：</span>
-          {portrait.blindSpot}
-        </p>
+        <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-well)] px-3.5 py-3 text-xs leading-relaxed text-[var(--label-secondary)]">
+          <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[var(--label-tertiary)]" aria-hidden="true" />
+          <div>
+            <span className="mr-1.5 font-semibold text-[var(--label-primary)]">平衡视角</span>
+            <span>{portrait.blindSpot}</span>
+          </div>
+        </div>
       </Card>
 
       <ScoringLedger result={record.result} />

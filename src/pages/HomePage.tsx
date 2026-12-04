@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronRight, RotateCcw } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router';
-import { PersonaIcon } from '@/components/PersonaIcon';
+import { PERSONA_TINT_CLASSES, PersonaIcon } from '@/components/PersonaIcon';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
 import { getPersonaMeta, PERSONAS } from '@/data/personas';
 import type { PersonaId } from '@/domain/types';
+import { cn } from '@/lib/cn';
 import { useAssessment } from '@/store/AssessmentContext';
 
 export function HomePage() {
@@ -18,6 +19,7 @@ export function HomePage() {
 
   const activeAnsweredCount = activeSession ? Object.keys(activeSession.answers).length : 0;
   const activePersona = activeSession ? getPersonaMeta(activeSession.personaId) : null;
+  const activeProgressPercent = Math.round((activeAnsweredCount / 36) * 100);
 
   const handleSelectPersona = (personaId: PersonaId) => {
     if (activeSession && activeAnsweredCount > 0) {
@@ -38,9 +40,9 @@ export function HomePage() {
   const pendingPersona = pendingPersonaId ? getPersonaMeta(pendingPersonaId) : null;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
-      <header className="mb-8 sm:mb-10">
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--label-primary)]">
+    <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:min-h-[calc(100dvh-3.5rem)] sm:flex sm:flex-col sm:justify-center sm:pt-8 sm:pb-16">
+      <header className="mb-8 sm:mb-9">
+        <h1 className="text-[30px] sm:text-[38px] font-bold tracking-[-0.025em] leading-[1.15] text-[var(--label-primary)]">
           Vignette Persona
         </h1>
         <p className="mt-2 text-sm sm:text-base text-[var(--label-secondary)]">
@@ -50,16 +52,32 @@ export function HomePage() {
 
       {activeSession && activePersona && (
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-4 p-4 sm:px-5">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div
+              className={cn(
+                'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+                PERSONA_TINT_CLASSES[activePersona.id],
+              )}
+            >
               <PersonaIcon name={activePersona.iconName} className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-sm font-semibold text-[var(--label-primary)]">
-                {activePersona.label}
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-[var(--label-primary)]">
+                  {activePersona.label}
+                </span>
+                <span className="tabular-nums text-xs font-medium text-[var(--label-tertiary)]">
+                  {activeAnsweredCount} / 36
+                </span>
               </div>
-              <div className="tabular-nums text-xs text-[var(--label-secondary)]">
-                进行中 · {activeAnsweredCount} / 36
+              <div
+                className="mt-1.5 h-[3px] w-32 sm:w-44 overflow-hidden rounded-full bg-[var(--surface-well)]"
+                aria-hidden="true"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-200"
+                  style={{ width: `${activeProgressPercent}%` }}
+                />
               </div>
             </div>
           </div>
@@ -88,10 +106,15 @@ export function HomePage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, delay: index * 0.04, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => handleSelectPersona(persona.id)}
-            className="group flex items-start justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 text-left shadow-[var(--shadow-card)] transition-all duration-150 hover:border-[var(--accent)]/40 hover:-translate-y-0.5 active:scale-[0.99] cursor-pointer"
+            className="group flex items-start justify-between gap-4 rounded-[20px] border border-[var(--border-subtle)] bg-[var(--surface-card)] p-5 text-left shadow-[var(--highlight-surface),var(--shadow-card)] transition-all duration-150 hover:border-[var(--accent)]/35 hover:-translate-y-0.5 hover:shadow-[var(--highlight-surface),var(--shadow-card-hover)] active:scale-[0.99] cursor-pointer"
           >
             <div className="flex items-start gap-3.5 min-w-0">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-secondary)] text-[var(--label-primary)] transition-colors group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent-text)]">
+              <div
+                className={cn(
+                  'flex h-11 w-11 shrink-0 items-center justify-center rounded-[13px] transition-transform duration-150 group-hover:scale-[1.04]',
+                  PERSONA_TINT_CLASSES[persona.id],
+                )}
+              >
                 <PersonaIcon name={persona.iconName} className="h-5 w-5" />
               </div>
               <div className="min-w-0">
@@ -99,14 +122,14 @@ export function HomePage() {
                   <span className="text-base font-semibold tracking-tight text-[var(--label-primary)]">
                     {persona.label}
                   </span>
-                  <span className="tabular-nums text-xs text-[var(--label-tertiary)]">
+                  <span className="tabular-nums rounded-md bg-[var(--surface-well)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--label-tertiary)]">
                     {persona.ageRange}
                   </span>
                 </div>
                 <p className="mt-1 text-sm text-[var(--label-secondary)]">{persona.subtitle}</p>
               </div>
             </div>
-            <ArrowRight
+            <ChevronRight
               className="mt-1 h-4 w-4 shrink-0 text-[var(--label-tertiary)] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--accent-text)]"
               aria-hidden="true"
             />
@@ -119,26 +142,19 @@ export function HomePage() {
         onOpenChange={(open) => {
           if (!open) setPendingPersonaId(null);
         }}
-        title="开启新测评？"
+        title="切换身份"
         description={
           activePersona && pendingPersona
-            ? `当前「${activePersona.label}」已有 ${activeAnsweredCount} / 36 题进度，切换至「${pendingPersona.label}」将清除未完成进度。`
+            ? `当前「${activePersona.label}」已完成 ${activeAnsweredCount}/36 题。切换至「${pendingPersona.label}」将清空本次未完成进度。`
             : undefined
         }
       >
-        <div className="flex items-center justify-end gap-2.5 pt-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setPendingPersonaId(null);
-              navigate('/quiz');
-            }}
-          >
-            继续原进度
+        <div className="flex justify-end gap-2.5">
+          <Button variant="secondary" size="sm" onClick={() => setPendingPersonaId(null)}>
+            保留当前进度
           </Button>
-          <Button variant="destructive" size="sm" onClick={handleConfirmReplace}>
-            开启新测评
+          <Button variant="primary" size="sm" onClick={handleConfirmReplace}>
+            确认切换
           </Button>
         </div>
       </Dialog>

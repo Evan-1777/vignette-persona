@@ -36,7 +36,7 @@ export function ScoringLedger({ result }: { result: AssessmentResult }) {
         aria-expanded={open}
         aria-controls="scoring-ledger-panel"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex w-full items-center justify-between gap-3 px-5 py-4 sm:px-6 text-left transition-colors hover:bg-[var(--surface-secondary)]/50 cursor-pointer"
+        className="flex w-full items-center justify-between gap-3 px-5 py-4 sm:px-6 text-left transition-colors hover:bg-[var(--surface-well)]/60 cursor-pointer"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <ChevronRight
@@ -51,7 +51,7 @@ export function ScoringLedger({ result }: { result: AssessmentResult }) {
           </span>
         </div>
 
-        <span className="tabular-nums text-xs text-[var(--label-secondary)] shrink-0">
+        <span className="tabular-nums shrink-0 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-well)] px-2.5 py-1 text-xs font-medium text-[var(--label-secondary)]">
           {result.answeredCount} 题计入 · {result.skippedCount} 题跳过
         </span>
       </button>
@@ -83,7 +83,7 @@ export function ScoringLedger({ result }: { result: AssessmentResult }) {
 
                   return (
                     <section key={dim} className="space-y-2.5">
-                      <div className="tabular-nums flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--surface-secondary)] px-3.5 py-2.5 text-xs">
+                      <div className="tabular-nums flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--surface-well)] px-3.5 py-2.5 text-xs">
                         <span className="font-semibold text-[var(--label-primary)]">
                           {meta.code} · {meta.firstLabel}—{meta.secondLabel}
                         </span>
@@ -96,7 +96,7 @@ export function ScoringLedger({ result }: { result: AssessmentResult }) {
                         </span>
                       </div>
 
-                      <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)]">
+                      <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] overflow-hidden">
                         {entries.map((entry) => {
                           const sourceTag =
                             entry.source === 'base'
@@ -108,6 +108,7 @@ export function ScoringLedger({ result }: { result: AssessmentResult }) {
                               : entry.answer?.kind === 'skipped'
                                 ? '已跳过'
                                 : '未作答';
+                          const isSecondPole = entry.targetPole === score.secondPole;
 
                           return (
                             <div
@@ -116,15 +117,17 @@ export function ScoringLedger({ result }: { result: AssessmentResult }) {
                               className="flex flex-col gap-2 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                             >
                               <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--label-tertiary)]">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--label-tertiary)]">
                                   <span className="tabular-nums font-semibold text-[var(--label-secondary)]">
                                     Q{String(entry.orderIndex).padStart(2, '0')}
                                   </span>
-                                  <span>权重 ×{entry.weight}</span>
-                                  <span>
+                                  <span aria-hidden="true">·</span>
+                                  <span>×{entry.weight}</span>
+                                  <span aria-hidden="true">·</span>
+                                  <span className="tabular-nums">
                                     A→{entry.poleA} / B→{entry.poleB}
                                   </span>
-                                  <span className="rounded bg-[var(--surface-secondary)] px-1.5 py-0.5">
+                                  <span className="rounded-md bg-[var(--surface-well)] px-1.5 py-0.5 text-[11px]">
                                     {sourceTag}
                                   </span>
                                 </div>
@@ -138,11 +141,18 @@ export function ScoringLedger({ result }: { result: AssessmentResult }) {
                                   {choiceLabel}
                                 </span>
                                 {entry.excludedFromDenominator ? (
-                                  <span className="rounded-md bg-[var(--surface-secondary)] px-2 py-0.5 text-xs font-medium text-[var(--label-tertiary)]">
+                                  <span className="rounded-md border border-dashed border-[var(--border-strong)] bg-[var(--surface-well)] px-2 py-0.5 text-xs font-medium text-[var(--label-tertiary)]">
                                     已跳过 · 分母剔除
                                   </span>
                                 ) : entry.targetPole ? (
-                                  <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent-text)]">
+                                  <span
+                                    className={cn(
+                                      'rounded-md px-2 py-0.5 text-xs font-semibold',
+                                      isSecondPole
+                                        ? 'bg-[var(--pole-b-soft)] text-[var(--pole-b-text)]'
+                                        : 'bg-[var(--accent-soft)] text-[var(--accent-text)]',
+                                    )}
+                                  >
                                     {entry.targetPole} +{entry.points}（{formatSigned(entry.signedDelta)}）
                                   </span>
                                 ) : (

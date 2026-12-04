@@ -12,7 +12,7 @@ export function AppRoutes() {
     <MotionConfig reducedMotion="user">
       <Tooltip.Provider delayDuration={300}>
         <AssessmentProvider>
-          <div className="min-h-dvh bg-[var(--surface-canvas)] text-[var(--label-primary)]">
+          <div className="canvas-backdrop min-h-dvh bg-[var(--surface-canvas)] text-[var(--label-primary)]">
             <TopBar />
             <Routes>
               <Route path="/" element={<HomePage />} />

@@ -32,16 +32,16 @@ export function SegmentedTabs<T extends string>({
     >
       <RadixTabs.List
         aria-label={ariaLabel}
-        className="inline-flex w-full sm:w-auto items-center gap-1 rounded-xl bg-[var(--surface-secondary)] p-1 border border-[var(--border-subtle)] overflow-x-auto"
+        className="inline-flex w-full sm:w-auto items-center gap-1 rounded-[13px] bg-[var(--surface-well)] p-1 border border-[var(--border-subtle)] overflow-x-auto"
       >
         {options.map((opt) => (
           <RadixTabs.Trigger
             key={opt.value}
             value={opt.value}
             className={cn(
-              'flex-1 sm:flex-none min-h-8 px-3 py-1 text-xs font-medium rounded-lg whitespace-nowrap transition-all duration-150 cursor-pointer',
+              'flex-1 sm:flex-none min-h-8 px-3 py-1 text-xs font-medium rounded-[9px] whitespace-nowrap transition-all duration-150 cursor-pointer',
               'text-[var(--label-secondary)] hover:text-[var(--label-primary)]',
-              'data-[state=active]:bg-[var(--surface-card)] data-[state=active]:text-[var(--label-primary)] data-[state=active]:shadow-xs',
+              'data-[state=active]:bg-[var(--surface-elevated)] data-[state=active]:text-[var(--label-primary)] data-[state=active]:shadow-[var(--highlight-surface),0_1px_3px_rgba(0,0,0,0.08)]',
             )}
           >
             {opt.label}
