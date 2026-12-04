@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Card } from '@/components/ui/Card';
 import { SegmentedTabs, type TabOption } from '@/components/ui/Tabs';
-import { getPersonaMeta } from '@/data/personas';
+import { formatQuestionSource } from '@/data/questionBank';
 import { CHOICE_LABELS, DIMENSION_META, DIMENSIONS } from '@/domain/scoring';
 import type { AssessmentResult, DimensionId } from '@/domain/types';
 import { cn } from '@/lib/cn';
@@ -98,10 +98,7 @@ export function ScoringLedger({ result }: { result: AssessmentResult }) {
 
                       <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] overflow-hidden">
                         {entries.map((entry) => {
-                          const sourceTag =
-                            entry.source === 'base'
-                              ? '通用基准'
-                              : getPersonaMeta(entry.source).label;
+                          const sourceTag = formatQuestionSource(entry.source);
                           const choiceLabel =
                             entry.answer?.kind === 'choice'
                               ? CHOICE_LABELS[entry.answer.level]

@@ -7,19 +7,34 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Dialog } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
-import { getPersonaMeta, PERSONAS } from '@/data/personas';
-import type { PersonaId } from '@/domain/types';
+import { SegmentedTabs, type TabOption } from '@/components/ui/Tabs';
+import {
+  EDUCATION_LEVELS,
+  getEducationMeta,
+  getPersonaMeta,
+  PERSONAS,
+} from '@/data/personas';
+import { SESSION_QUESTION_COUNT } from '@/data/questionBank';
+import type { EducationLevel, PersonaId } from '@/domain/types';
 import { cn } from '@/lib/cn';
 import { useAssessment } from '@/store/AssessmentContext';
 
+const EDUCATION_OPTIONS: TabOption<EducationLevel>[] = EDUCATION_LEVELS.map((level) => ({
+  value: level.id,
+  label: level.label,
+}));
+
 export function HomePage() {
-  const { activeSession, startSession, discardActiveSession } = useAssessment();
+  const { activeSession, educationLevel, setEducationLevel, startSession, discardActiveSession } =
+    useAssessment();
   const navigate = useNavigate();
   const [pendingPersonaId, setPendingPersonaId] = useState<PersonaId | null>(null);
 
+  const activeTotal = activeSession ? activeSession.questionIds.length : SESSION_QUESTION_COUNT;
   const activeAnsweredCount = activeSession ? Object.keys(activeSession.answers).length : 0;
   const activePersona = activeSession ? getPersonaMeta(activeSession.personaId) : null;
-  const activeProgressPercent = Math.round((activeAnsweredCount / 36) * 100);
+  const activeEducation = activeSession ? getEducationMeta(activeSession.educationLevel) : null;
+  const activeProgressPercent = Math.round((activeAnsweredCount / activeTotal) * 100);
 
   const handleSelectPersona = (personaId: PersonaId) => {
     if (activeSession && activeAnsweredCount > 0) {
@@ -38,6 +53,7 @@ export function HomePage() {
   };
 
   const pendingPersona = pendingPersonaId ? getPersonaMeta(pendingPersonaId) : null;
+  const pendingEducation = getEducationMeta(educationLevel);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:min-h-[calc(100dvh-3.5rem)] sm:flex sm:flex-col sm:justify-center sm:pt-8 sm:pb-16">
@@ -50,7 +66,7 @@ export function HomePage() {
         </p>
       </header>
 
-      {activeSession && activePersona && (
+      {activeSession && activePersona && activeEducation && (
         <Card className="mb-6 flex flex-wrap items-center justify-between gap-4 p-4 sm:px-5">
           <div className="flex items-center gap-3.5 min-w-0">
             <div
@@ -62,12 +78,12 @@ export function HomePage() {
               <PersonaIcon name={activePersona.iconName} className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold text-[var(--label-primary)]">
-                  {activePersona.label}
+                  {activePersona.label} · {activeEducation.label}
                 </span>
                 <span className="tabular-nums text-xs font-medium text-[var(--label-tertiary)]">
-                  {activeAnsweredCount} / 36
+                  {activeAnsweredCount} / {activeTotal}
                 </span>
               </div>
               <div
@@ -96,6 +112,16 @@ export function HomePage() {
           </div>
         </Card>
       )}
+
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
+        <span className="text-xs font-medium text-[var(--label-secondary)]">语言场景</span>
+        <SegmentedTabs
+          value={educationLevel}
+          onValueChange={setEducationLevel}
+          options={EDUCATION_OPTIONS}
+          ariaLabel="学历与语言场景"
+        />
+      </div>
 
       <section aria-label="身份选择" className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         {PERSONAS.map((persona, index) => (
@@ -142,10 +168,10 @@ export function HomePage() {
         onOpenChange={(open) => {
           if (!open) setPendingPersonaId(null);
         }}
-        title="切换身份"
+        title="重新开始测评"
         description={
-          activePersona && pendingPersona
-            ? `当前「${activePersona.label}」已完成 ${activeAnsweredCount}/36 题。切换至「${pendingPersona.label}」将清空本次未完成进度。`
+          activePersona && activeEducation && pendingPersona
+            ? `当前「${activePersona.label} · ${activeEducation.label}」已完成 ${activeAnsweredCount}/${activeTotal} 题。使用「${pendingPersona.label} · ${pendingEducation.label}」重新开测将清空未完成进度。`
             : undefined
         }
       >
@@ -154,7 +180,7 @@ export function HomePage() {
             保留当前进度
           </Button>
           <Button variant="primary" size="sm" onClick={handleConfirmReplace}>
-            确认切换
+            重新开始
           </Button>
         </div>
       </Dialog>

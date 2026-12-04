@@ -8,12 +8,13 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { getInterleavedQuestions } from '@/data/questionBank';
+import { drawQuestionIds, resolveQuestionsByIds } from '@/data/questionBank';
 import { calculateAssessmentResult, canSkipQuestion } from '@/domain/scoring';
 import type {
   ActiveSession,
   ChoiceLevel,
   CompletedRecord,
+  EducationLevel,
   PersonaId,
   ResolvedQuestion,
 } from '@/domain/types';
@@ -26,11 +27,13 @@ import {
 
 export interface AssessmentContextValue {
   transparentMode: boolean;
+  educationLevel: EducationLevel;
   activeSession: ActiveSession | null;
   activeQuestions: ResolvedQuestion[];
   history: CompletedRecord[];
   toggleTransparentMode: () => void;
-  startSession: (personaId: PersonaId) => void;
+  setEducationLevel: (level: EducationLevel) => void;
+  startSession: (personaId: PersonaId, educationLevelOverride?: EducationLevel) => void;
   answerQuestion: (questionId: string, level: ChoiceLevel) => void;
   skipQuestion: (questionId: string) => boolean;
   goToQuestion: (index: number) => void;
@@ -59,7 +62,14 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   const activeQuestions = useMemo(
-    () => (state.activeSession ? getInterleavedQuestions(state.activeSession.personaId) : []),
+    () =>
+      state.activeSession
+        ? resolveQuestionsByIds(
+            state.activeSession.personaId,
+            state.activeSession.educationLevel,
+            state.activeSession.questionIds,
+          )
+        : [],
     [state.activeSession],
   );
 
@@ -73,19 +83,35 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  const startSession = useCallback((personaId: PersonaId) => {
-    const now = Date.now();
+  const setEducationLevel = useCallback((educationLevel: EducationLevel) => {
     setState((prev) => ({
       ...prev,
-      activeSession: {
-        personaId,
-        currentIndex: 0,
-        answers: {},
-        startedAt: now,
-        updatedAt: now,
+      preferences: {
+        ...prev.preferences,
+        educationLevel,
       },
     }));
   }, []);
+
+  const startSession = useCallback(
+    (personaId: PersonaId, educationLevelOverride?: EducationLevel) => {
+      const now = Date.now();
+      const questionIds = drawQuestionIds();
+      setState((prev) => ({
+        ...prev,
+        activeSession: {
+          personaId,
+          educationLevel: educationLevelOverride ?? prev.preferences.educationLevel,
+          questionIds,
+          currentIndex: 0,
+          answers: {},
+          startedAt: now,
+          updatedAt: now,
+        },
+      }));
+    },
+    [],
+  );
 
   const answerQuestion = useCallback((questionId: string, level: ChoiceLevel) => {
     const now = Date.now();
@@ -112,7 +138,11 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
   const skipQuestion = useCallback((questionId: string): boolean => {
     const current = stateRef.current.activeSession;
     if (!current) return false;
-    const questions = getInterleavedQuestions(current.personaId);
+    const questions = resolveQuestionsByIds(
+      current.personaId,
+      current.educationLevel,
+      current.questionIds,
+    );
     if (!canSkipQuestion(questions, current.answers, questionId)) {
       return false;
     }
@@ -120,7 +150,11 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
     const now = Date.now();
     setState((prev) => {
       if (!prev.activeSession) return prev;
-      const prevQuestions = getInterleavedQuestions(prev.activeSession.personaId);
+      const prevQuestions = resolveQuestionsByIds(
+        prev.activeSession.personaId,
+        prev.activeSession.educationLevel,
+        prev.activeSession.questionIds,
+      );
       if (!canSkipQuestion(prevQuestions, prev.activeSession.answers, questionId)) {
         return prev;
       }
@@ -145,7 +179,8 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
   const goToQuestion = useCallback((index: number) => {
     setState((prev) => {
       if (!prev.activeSession) return prev;
-      const clamped = Math.max(0, Math.min(35, index));
+      const maxIndex = Math.max(0, prev.activeSession.questionIds.length - 1);
+      const clamped = Math.max(0, Math.min(maxIndex, index));
       if (clamped === prev.activeSession.currentIndex) return prev;
       return {
         ...prev,
@@ -162,11 +197,16 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
     const current = stateRef.current.activeSession;
     if (!current) return null;
 
-    const questions = getInterleavedQuestions(current.personaId);
+    const questions = resolveQuestionsByIds(
+      current.personaId,
+      current.educationLevel,
+      current.questionIds,
+    );
     const result = calculateAssessmentResult(questions, current.answers);
     const record: CompletedRecord = {
       id: generateRecordId(),
       personaId: current.personaId,
+      educationLevel: current.educationLevel,
       completedAt: Date.now(),
       answers: { ...current.answers },
       result,
@@ -206,10 +246,12 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AssessmentContextValue>(
     () => ({
       transparentMode: state.preferences.transparentMode,
+      educationLevel: state.preferences.educationLevel,
       activeSession: state.activeSession,
       activeQuestions,
       history: state.history,
       toggleTransparentMode,
+      setEducationLevel,
       startSession,
       answerQuestion,
       skipQuestion,
@@ -221,10 +263,12 @@ export function AssessmentProvider({ children }: { children: ReactNode }) {
     }),
     [
       state.preferences.transparentMode,
+      state.preferences.educationLevel,
       state.activeSession,
       activeQuestions,
       state.history,
       toggleTransparentMode,
+      setEducationLevel,
       startSession,
       answerQuestion,
       skipQuestion,

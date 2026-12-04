@@ -1,10 +1,10 @@
 import type { BaseQuestion } from '@/domain/types';
 
 /**
- * 36 道通用生活行为基准情景题：
- * - 每维度严格 9 题：1..3 权重 3，4..6 权重 2，7..9 权重 1（单维权重和 18，满基数 36）
- * - 每维度 poleA 极性交替分布（奇数题正向 E/S/T/J，偶数题反向 I/N/F/P），消除固定位置偏差
- * - 所有基准题均为跨年龄、跨职业通用的具体行为两难场景，无抽象概念自评
+ * 48 道通用生活行为基准情景题池：
+ * - 每维度严格 12 题：权重 3、2、1 各 4 题；每权重层内正反极性严格 2:2 分布
+ * - 每次开测由题库层按 12 个「维度 × 权重」分层桶各随机抽取 3 题，共 36 题（单维权重和 18）
+ * - 所有基准题均为具体生活行为两难场景，语句口语平实、选项字数接近且无明显价值褒贬
  */
 export const BASE_QUESTIONS: readonly BaseQuestion[] = [
   // ===================== E / I =====================
@@ -15,9 +15,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'E',
     poleB: 'I',
     baseScenario: {
-      prompt: '忙完一整个星期，周六终于完全属于自己，你更想怎么度过这一天？',
-      optionA: '约上三两熟人出门吃饭逛街，在热闹聊天里把疲惫聊散',
-      optionB: '关掉多余消息提醒，独自待在安静空间里看书、听歌或放空',
+      prompt: '忙完一整个星期，周末终于有整天归自己安排，你更想怎么过？',
+      optionA: '约上三两熟人出门吃顿饭走走，在热热闹闹聊天里把累散掉',
+      optionB: '关掉多余的消息提醒，独自待在安静屋里看看书、歇歇或发呆',
     },
   },
   {
@@ -27,9 +27,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'I',
     poleB: 'E',
     baseScenario: {
-      prompt: '走进一个大多是陌生人的聚会或活动现场，前十五分钟你通常会怎么做？',
-      optionA: '先找个边角位置坐下观察环境，等遇到熟悉的人或自然契机再开口',
-      optionB: '顺手拿杯饮品主动和身旁的人搭话，借闲聊快速熟悉现场氛围',
+      prompt: '走进一个大多面生的聚会场面，头十几分钟你通常会怎么做？',
+      optionA: '先找个边上位置坐着看一看，等碰到熟人或顺口的话头再搭腔',
+      optionB: '顺手端杯水主动和身旁人搭话，借几句家常闲聊把场子先认熟',
     },
   },
   {
@@ -39,9 +39,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'E',
     poleB: 'I',
     baseScenario: {
-      prompt: '心里有个拿不准主意的想法，想尽快把它理顺时，你更习惯：',
-      optionA: '拉个信任的人直接边说边碰撞，在对话里把思路越聊越清楚',
-      optionB: '先自己一个人安静想透甚至写下来，成形之后再开口和别人讨论',
+      prompt: '心里有个拿不准的主意，想赶快把它想通理顺时，你更习惯：',
+      optionA: '找个信得过的人直接开口聊，你一言我一语就把念头越聊越清',
+      optionB: '先自己一个人静静盘算明白甚至写两笔，有底了再开口跟人商量',
     },
   },
   {
@@ -51,9 +51,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'I',
     poleB: 'E',
     baseScenario: {
-      prompt: '和一大群人连续相处了大半天，回到家推开门的那一刻，你的感受更接近：',
-      optionA: '明显觉得电量见底，需要一段不被打扰的安静时间才能缓过来',
-      optionB: '兴致还在延续，顺手还会翻看照片或在群里继续聊刚才的趣事',
+      prompt: '跟一大群人待着热热闹闹过了大半天，回到家推开门那一刻，你的感觉更像：',
+      optionA: '整个人精力一下见了底，需要独自安静缓一会儿才能恢复过来',
+      optionB: '心里还热乎着，顺手又在饭桌上或家里接着聊刚才有意思的事儿',
     },
   },
   {
@@ -63,9 +63,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'E',
     poleB: 'I',
     baseScenario: {
-      prompt: '去一家新开的餐厅或咖啡馆，发现需要拼桌或吧台就座时，你的第一反应是：',
-      optionA: '无所谓，甚至觉得坐在热闹的区域更能感受到店里的烟火气',
-      optionB: '宁愿多等几分钟，也想换到视野偏安静、不被旁人紧挨的角落座位',
+      prompt: '去一家生意红火的小馆子吃饭，店家问愿不愿意跟旁人拼桌坐，你多半会：',
+      optionA: '觉着没啥关系，坐在热闹桌边伴着说话声吃饭还挺自在的',
+      optionB: '宁愿在门口多等几分钟，也想换到旁边清静、不紧挨外人的桌位',
     },
   },
   {
@@ -75,9 +75,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'I',
     poleB: 'E',
     baseScenario: {
-      prompt: '遇到一件让你特别高兴的好消息，你通常会如何分享？',
-      optionA: '只发给最亲近的一两个人细说，不怎么在人多的群里或动态里广播',
-      optionB: '忍不住立刻分享给好几个朋友或在常用群里冒泡，大家一起开心更有感觉',
+      prompt: '遇上一件让你特别高兴的好事儿，你通常会怎么跟人分享？',
+      optionA: '只挑最亲近的一两个人细说，不太习惯在人多的圈子里到处张扬',
+      optionB: '忍不住赶紧告诉好几个亲友，大家凑一块跟着高兴才觉得痛快',
     },
   },
   {
@@ -87,9 +87,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'E',
     poleB: 'I',
     baseScenario: {
-      prompt: '手机里突然弹出朋友的语音通话邀请，且没有提前打字说明来意，你一般会：',
-      optionA: '顺手接起来直接问怎么了，觉得打电话比打字省事又直接',
-      optionB: '心里先顿一下，倾向先发文字问清什么事再决定要不要通话',
+      prompt: '手机突然响起熟人的语音电话，对方也没提前发消息说啥事，你一般会：',
+      optionA: '顺手就接起来直接问怎么了，觉着开口说话比来回打字省事得多',
+      optionB: '习惯先发条文字问清要紧啥事，心里有谱了再决定要不要通语音',
     },
   },
   {
@@ -99,9 +99,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'I',
     poleB: 'E',
     baseScenario: {
-      prompt: '参加一次半天的兴趣体验或手工活动，结束后大家提议续摊吃晚饭，你更可能：',
-      optionA: '礼貌道谢后先回家休息，觉得今天的社交分量已经刚刚好',
-      optionB: '欣然答应一起去，觉得刚玩熟正适合借晚饭再多聊聊',
+      prompt: '参加一次半天的手工兴趣或户外活动，散场后大家提议去吃晚饭，你更可能：',
+      optionA: '客气道声谢先回家歇着，觉着今天的见面聊得已经刚刚好了',
+      optionB: '痛快答应跟着一起去，觉着刚熟络起来正适合借饭桌再多聊聊',
     },
   },
   {
@@ -111,9 +111,45 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'E',
     poleB: 'I',
     baseScenario: {
-      prompt: '在多人围坐讨论一个轻松话题时，你往往扮演哪种角色？',
-      optionA: '很容易接过话头抛新梗或补充例子，让场子自然热起来',
-      optionB: '多数时候微笑倾听，只在聊到自己真有想法的点时插上一两句',
+      prompt: '几个人围坐着聊一个轻松话题，你在里头通常充当哪种角色？',
+      optionA: '很容易顺着话头接梗或举例子，几句话就能把场子带热起来',
+      optionB: '多数时候笑着倾听大家说，只在聊到自己真有感触时才插两句',
+    },
+  },
+  {
+    id: 'ei-10',
+    dimension: 'EI',
+    weight: 3,
+    poleA: 'I',
+    poleB: 'E',
+    baseScenario: {
+      prompt: '傍晚出门遛弯经过街角凉亭或小广场，看见几拨邻里街坊在乘凉聊天，你会：',
+      optionA: '笑着点个头打个招呼就接着往前走，自己清清静静吹吹晚风',
+      optionB: '顺腿凑过去坐一会儿搭几句家常，听听大家今天聊些什么新鲜事',
+    },
+  },
+  {
+    id: 'ei-11',
+    dimension: 'EI',
+    weight: 2,
+    poleA: 'E',
+    poleB: 'I',
+    baseScenario: {
+      prompt: '家里临时来了几位亲戚或老熟人串门聊天，一坐就是一两个钟头，你通常：',
+      optionA: '越聊越觉得屋里热闹有生气，话茬一个接一个精神头挺足',
+      optionB: '嘴上照样热情招待，心底慢慢觉得有点累，盼着散场后静一静',
+    },
+  },
+  {
+    id: 'ei-12',
+    dimension: 'EI',
+    weight: 1,
+    poleA: 'I',
+    poleB: 'E',
+    baseScenario: {
+      prompt: '去常去的菜摊或小店买东西，碰到摊主特别热情地想跟你多拉两句家常，你会：',
+      optionA: '礼貌应两声把东西买好就走，不太习惯站在摊前跟人闲扯太久',
+      optionB: '顺手接过话茬聊几句天气和菜价，买完东西还觉着邻里挺亲近',
     },
   },
 
@@ -125,9 +161,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'S',
     poleB: 'N',
     baseScenario: {
-      prompt: '买回一台功能较多的新电子设备或小家电，开箱后你通常会怎么上手？',
-      optionA: '对照说明书或操作指引一步步试，先把每个基础按键和参数弄踏实',
-      optionB: '先大概扫一眼核心原理，直接按直觉摸索，遇到卡壳再反查说明',
+      prompt: '买回一台功能较多的新小家电或电子物件，拆箱后你一般怎么上手？',
+      optionA: '照着说明书一步步按，先把常用的基础按键和规矩弄踏实',
+      optionB: '先大概扫一眼核心门道，自己按直觉先按着试，卡住了再反查说明',
     },
   },
   {
@@ -137,9 +173,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'N',
     poleB: 'S',
     baseScenario: {
-      prompt: '听别人讲述一段旅行见闻或一部电影时，什么内容最容易让你听得入迷？',
-      optionA: '背后的隐喻、不同文化的奇妙联想，以及这件事带来的新视角',
-      optionB: '具体去了哪条街、吃了什么特色菜、当时真实发生的细节画面',
+      prompt: '听别人讲一段出门游玩的见闻或一部电影，什么内容最容易把你吸住？',
+      optionA: '故事背后藏着的深意、风土差异引发的联想，以及新鲜的看待角度',
+      optionB: '到底去了哪条街、吃了啥特色风味、当时真真切切发生的画面细节',
     },
   },
   {
@@ -149,9 +185,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'S',
     poleB: 'N',
     baseScenario: {
-      prompt: '要学做一道从未尝试过的菜，拿到食谱后你的实际做法更接近：',
-      optionA: '尽量按标注的克数、火候和步骤来，确认做出稳定成品再考虑改动',
-      optionB: '看懂大致风味逻辑就行，中途常会顺手换配料或试着加点新花样',
+      prompt: '打算学做一道从未做过的新菜，看着菜谱时你的做法更接近：',
+      optionA: '尽量照着写的克数、火候和先后步子做，做出稳当成品再说改动',
+      optionB: '看懂大概口味路子就行，做着做着常会按手边食材换着搭出新花样',
     },
   },
   {
@@ -161,9 +197,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'N',
     poleB: 'S',
     baseScenario: {
-      prompt: '逛博物馆、展览或陌生街区时，你的注意力更容易被什么吸走？',
-      optionA: '不同展品或建筑之间的时代脉络，脑中会联想到很多延伸问题',
-      optionB: '眼前物件的材质纹路、工艺精度、说明牌上的确切年代与数据',
+      prompt: '逛一处民俗集市、老街区或者纪念馆时，你的心思更容易被什么勾走？',
+      optionA: '这些老物件和街巷背后的今昔变迁，脑子里冒出许多延伸的念头',
+      optionB: '眼前物件的木料手艺、成色质感，以及牌子上写得明明白白的年月',
     },
   },
   {
@@ -173,9 +209,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'S',
     poleB: 'N',
     baseScenario: {
-      prompt: '需要给朋友指明一条去某家店的路，你更自然的描述方式是：',
-      optionA: '按先后路标讲清楚：直走两百米，过红绿灯看到蓝色便利店右转',
-      optionB: '先画个大致方位图景：就在公园北边那片老街区里，顺着人流往里走就能看见',
+      prompt: '要给熟人指明去某家店的路线，你更自然的指路方式是：',
+      optionA: '按先后路标讲明白：直走两百米，过红绿灯看到蓝招牌右拐进去',
+      optionB: '先比划个大概片区：就在公园北边那片老巷里，顺着大路往里就能见',
     },
   },
   {
@@ -185,9 +221,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'N',
     poleB: 'S',
     baseScenario: {
-      prompt: '面对一个需要解决的日常麻烦，你脑海里最先冒出的通常是：',
-      optionA: '跳出惯例想几种全新的解决路径，看看有没有更巧妙的替代方式',
-      optionB: '先复盘以前用过哪些靠谱办法，把现有条件和限制一条条摆出来',
+      prompt: '碰上一个需要解决的日常麻烦，你脑子里最先冒出的往往是：',
+      optionA: '跳出老框框想几种新点子，看能不能绕开老路换个巧妙法子办妥',
+      optionB: '先回头想以前用过啥稳妥老招，把眼前能用上的条件一条条摆出来',
     },
   },
   {
@@ -197,9 +233,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'S',
     poleB: 'N',
     baseScenario: {
-      prompt: '读完一篇长文章或一本书，过了一周后你记得最牢的往往是：',
-      optionA: '里面几个具体的真实案例、确切数字或让人印象深刻的场景描写',
-      optionB: '全篇的核心论点框架，以及它和你之前读过的内容产生的某种呼应',
+      prompt: '读完一本书或者一篇详尽报道，过了一个星期你记得最牢的常是：',
+      optionA: '里面几个真切具体的事例、实在数字或者最让人记挂的那一幕场景',
+      optionB: '整篇想讲清的核心道理，以及它和你以前知道的事儿对上的那种感觉',
     },
   },
   {
@@ -209,9 +245,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'N',
     poleB: 'S',
     baseScenario: {
-      prompt: '挑选一件平时要经常用的随身物品（如水杯、背包），除了实用，你更在意：',
-      optionA: '整体设计理念是否独特、有没有让人眼前一亮的巧思或风格感',
-      optionB: '拉链手感、隔层尺寸、重量耐久度这些摸得着的具体细节',
+      prompt: '挑一件天天随身用的水杯或背包，除了结实实用，你更看重：',
+      optionA: '样式和结构有没有新鲜巧思，带在身上是不是合眼缘、有独特味道',
+      optionB: '拉链顺不顺滑、袋口深浅和自重轻重这些手上摸得着的实在做工',
     },
   },
   {
@@ -221,9 +257,45 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'S',
     poleB: 'N',
     baseScenario: {
-      prompt: '坐车看窗外发呆的十几分钟里，你的思绪通常会落在哪里？',
-      optionA: '留意沿途路况、街边新开的招牌、天气变化或等会儿要办的具体事',
-      optionB: '不知不觉飘到很远的地方，设想某个未来画面或天马行空的“如果”',
+      prompt: '坐车看窗外发呆的那十几分钟里，你的思绪多半会落在哪？',
+      optionA: '瞅瞅沿街新开的铺子招牌、天气变化，顺便盘算待会儿要办的事',
+      optionB: '不知不觉飘出去挺远，琢磨以后某个画面或者瞎想各种“要是……”',
+    },
+  },
+  {
+    id: 'sn-10',
+    dimension: 'SN',
+    weight: 3,
+    poleA: 'N',
+    poleB: 'S',
+    baseScenario: {
+      prompt: '给家里小辈或熟人讲一段听来的见闻，你通常更喜欢挑哪部分多讲几句？',
+      optionA: '讲讲背后的门道和各种可能，顺口带出一句“要是换个处境会怎样”',
+      optionB: '把时间地点、前后经过和眼见为实的细节原原本本讲清楚',
+    },
+  },
+  {
+    id: 'sn-11',
+    dimension: 'SN',
+    weight: 2,
+    poleA: 'S',
+    poleB: 'N',
+    baseScenario: {
+      prompt: '在菜市场或集市挑瓜果蔬菜和日用杂货时，你挑中与否主要看：',
+      optionA: '上手掂轻重、摸皮色、看茬口，只信自己手上亲手试出的实在成色',
+      optionB: '总爱尝鲜试试没见过的品种或新说法，觉得合胃口有意思就带回家',
+    },
+  },
+  {
+    id: 'sn-12',
+    dimension: 'SN',
+    weight: 1,
+    poleA: 'N',
+    poleB: 'S',
+    baseScenario: {
+      prompt: '陪家人一起看电视、听戏或聊起长长的家常事，看到一半你脑子里常在想：',
+      optionA: '顺着前面露出的小话头猜后头会怎么反转，自个儿能想出好几种走向',
+      optionB: '专心跟着眼下这一段人物表情和衣着布景走，不太急着去猜后文',
     },
   },
 
@@ -235,9 +307,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'T',
     poleB: 'F',
     baseScenario: {
-      prompt: '一位很熟的朋友做了一个明显有风险的决定，来问你的意见，你通常会怎么回应？',
-      optionA: '先把利弊和最容易踩坑的地方坦诚拆开讲清，怕说得太委婉反而误事',
-      optionB: '先接住对方的期待和顾虑，挑柔和的方式把担心带出来，顾及对方的接受度',
+      prompt: '很熟的朋友打算做一件有风险的事，跑来问你的意见，你一般会怎么回？',
+      optionA: '先把利弊和最容易吃亏的地方摆在明面上讲透，让对方心中有数',
+      optionB: '先接住对方的期待和打算，再用缓和好接受的话头慢慢把担心带出来',
     },
   },
   {
@@ -247,9 +319,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'F',
     poleB: 'T',
     baseScenario: {
-      prompt: '几个人一起商量出行方案，效率最高的选项会让其中一人很不方便，你更倾向：',
-      optionA: '调整一下方案，宁可大家多花点时间，也让每个人都感到被照顾到',
-      optionB: '先按整体成本和时间最优定方案，再单独给不方便的那位想补救办法',
+      prompt: '几个人一块商量怎么出门，最省时间那条路会让其中一人极不顺路，你会：',
+      optionA: '改一下路线，宁可大家多花点工夫，也得让每个人都觉得被照顾到了',
+      optionB: '先挑整体最省事合算的路线定好，再单独给不方便那位想补救办法',
     },
   },
   {
@@ -259,9 +331,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'T',
     poleB: 'F',
     baseScenario: {
-      prompt: '朋友向你吐槽最近遇到的一件糟心事，听完之后你的第一反应往往是：',
-      optionA: '下意识开始梳理前因后果，帮对方找问题卡在哪、下一步该怎么解决',
-      optionB: '先顺着对方的情绪表达理解与站队，等心情平复了再谈要不要想办法',
+      prompt: '朋友来找你倒苦水、吐槽最近的窝心事，听完之后你第一反应通常是：',
+      optionA: '赶紧帮着捋前因后果，琢磨事情卡在哪一环、下一步从哪下手解',
+      optionB: '先顺着对方的委屈宽慰两句站在他一边，等情绪缓了再谈想啥法子',
     },
   },
   {
@@ -271,9 +343,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'F',
     poleB: 'T',
     baseScenario: {
-      prompt: '遇到一场气氛有点僵的争论，双方其实都各执一词，你更容易在意：',
-      optionA: '大家的语气是不是伤到彼此了，能不能先把场子缓和下来再沟通',
-      optionB: '究竟哪一方的论据更站得住脚，事实没辨明前含糊和稀泥解决不了问题',
+      prompt: '赶上一场气氛挺僵的争论，两边各自都有自己的说法，你更容易先在意：',
+      optionA: '彼此语气是不是太冲伤了情分，先让场面缓和下来才好继续说事',
+      optionB: '究竟哪边讲的道理更占得住脚，先把事实和是非理明白再往下谈',
     },
   },
   {
@@ -283,9 +355,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'T',
     poleB: 'F',
     baseScenario: {
-      prompt: '给一件自己花了不少心思做的作品征求评价时，你更希望听到哪种反馈？',
-      optionA: '直接指出哪一处逻辑有漏洞或效果不够好，越具体客观越有帮助',
-      optionB: '先肯定做得用心的部分，再用温和、带鼓励的口吻提出可以改进的地方',
+      prompt: '自己花心思做好了一件作品想听听别人评价，你更希望听见哪种反馈？',
+      optionA: '直截了当点出哪块站不住或者效果还欠些火候，越实在明白越好',
+      optionB: '先夸一夸花功夫做好的部分，再用温和鼓励的口吻提醒哪块还能改',
     },
   },
   {
@@ -295,9 +367,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'F',
     poleB: 'T',
     baseScenario: {
-      prompt: '要选一家餐厅请几位口味不同的朋友吃饭，你做决定的主要标尺是：',
-      optionA: '脑中挨个过一遍每个人的忌口和偏好，优先选让大家都能吃得舒心的店',
-      optionB: '对比评分、人均价位、距离和排队时间，选综合指标最稳妥的一家',
+      prompt: '请几位口味不一样的朋友吃饭挑馆子，你拍板做决定的主要心思是：',
+      optionA: '脑子里挨个过一遍大家的忌口和喜好，优先选每人都吃得舒心的店',
+      optionB: '对比评分口碑、人均花销、路程和等位时间，挑各方面最稳的一家',
     },
   },
   {
@@ -307,9 +379,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'T',
     poleB: 'F',
     baseScenario: {
-      prompt: '发现某项事先约定好的规则执行起来对某个特例不太通融，你的直觉偏向：',
-      optionA: '尽量守住统一标准，轻易开口子会让规则失去公平性',
-      optionB: '具体情况具体体谅，规则原本就是为了服务人而不是卡死人',
+      prompt: '遇上一条早就定好的规矩对某个特殊情况显得不够通融，你的想法偏向：',
+      optionA: '尽量守住统一标准按章来办，随意破一次例以后反倒不好一视同仁',
+      optionB: '看清具体难处酌情体谅变通一下，规矩原本也是为了帮人而不是卡人',
     },
   },
   {
@@ -319,9 +391,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'F',
     poleB: 'T',
     baseScenario: {
-      prompt: '拒绝一个不太想答应的请求时，让你感到最耗费心力的部分通常是：',
-      optionA: '担心对方会失落或觉得关系生分，反复斟酌怎么把拒绝说得不生硬',
-      optionB: '只需要把不能答应的客观原因说清楚，对方应该也能理解界限',
+      prompt: '推掉一件不太想答应的请托时，让你觉得最耗费心思的部分通常是：',
+      optionA: '生怕对方听了心里失落或觉着生分，反复琢磨怎么回绝才不显得生硬',
+      optionB: '只要把实在腾不出手的客观理由讲清，对方自然也能理解你的难处',
     },
   },
   {
@@ -331,9 +403,45 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'T',
     poleB: 'F',
     baseScenario: {
-      prompt: '看一部人物关系复杂的剧集，剧情出现反转冲突时，你更常冒出的念头是：',
-      optionA: '分析这个角色的选择合不合理、伏笔前后能不能自圆其说',
-      optionB: '代入角色的处境感受他的委屈或挣扎，很容易跟着一起揪心',
+      prompt: '看一部人物纠葛多的剧集，赶上剧情突然急转弯起冲突，你更常念叨：',
+      optionA: '分析这人这么选合不合情理、前面的铺垫跟后头能不能顺理成章接上',
+      optionB: '跟着主角的处境替他憋屈或心疼，心一下子就跟着揪了起来',
+    },
+  },
+  {
+    id: 'tf-10',
+    dimension: 'TF',
+    weight: 3,
+    poleA: 'F',
+    poleB: 'T',
+    baseScenario: {
+      prompt: '家人不小心把东西买贵了或者失手弄坏了件日用物件，正懊恼时你通常：',
+      optionA: '先摆摆手劝两句“人没磕着就好、花钱买个安心”，把人情绪先安抚住',
+      optionB: '先一起看毛病出在哪儿或者能不能拿去修补退换，尽量把损失挽回来',
+    },
+  },
+  {
+    id: 'tf-11',
+    dimension: 'TF',
+    weight: 2,
+    poleA: 'T',
+    poleB: 'F',
+    baseScenario: {
+      prompt: '一家人或熟人搭伙分担一摊共同的跑腿家务，有人觉着不均时，你更倾向：',
+      optionA: '趁早把每人负责哪几样白纸黑字分清，各有各的数才省得日后埋怨',
+      optionB: '看看眼下谁手头正忙或身子累，彼此体谅着顺手搭把手别伤了和气',
+    },
+  },
+  {
+    id: 'tf-12',
+    dimension: 'TF',
+    weight: 1,
+    poleA: 'F',
+    poleB: 'T',
+    baseScenario: {
+      prompt: '逢年过节要给亲友或长辈挑一份上门带的礼物，你选下来主要图：',
+      optionA: '对方平常总念叨啥、收到心里会不会觉着热乎贴心，合情意最要紧',
+      optionB: '挑实用耐放、价钱实在、全家老小都能真切用得上的实惠物件',
     },
   },
 
@@ -345,9 +453,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'J',
     poleB: 'P',
     baseScenario: {
-      prompt: '计划一次三天的短途出游，出发前一周你的准备状态通常是：',
-      optionA: '交通、住宿和每天大致路线都已敲定妥当，心里有底才觉得踏实',
-      optionB: '只定好往返和第一晚落脚点，具体每天去哪到了当地看天气和心情再定',
+      prompt: '打算出门短途玩个三天，出发前一个星期你的准备状态通常是：',
+      optionA: '车票、住处和每天逛哪块都已大致订稳，心里提前有底才觉着踏实',
+      optionB: '先买好来回票定下头晚落脚点，每天去哪等到了当地看天看兴致再说',
     },
   },
   {
@@ -357,9 +465,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'P',
     poleB: 'J',
     baseScenario: {
-      prompt: '手头有一项两周后截止的个人事务，你的推进节奏往往更接近：',
-      optionA: '前期先收集想法、偶尔动一动，临近截止日期时专注度飙升一口气收尾',
-      optionB: '提前拆成几个小节点稳步推进，最好比截止时间早一两天彻底了结',
+      prompt: '手头有件两星期后才算账交差的个人事情，你的动手习惯更像：',
+      optionA: '前头先攒点想法、时不时动两下，越临近日子干劲越足一口气收尾',
+      optionB: '提前拆成几小段稳步往前挪，最好能赶在期限前早一两天彻底了结',
     },
   },
   {
@@ -369,9 +477,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'J',
     poleB: 'P',
     baseScenario: {
-      prompt: '原本敲定好的周末安排，在出发前一小时突然被临时提议改去完全不同的地方，你会：',
-      optionA: '心里明显有点别扭，需要重新盘算时间和衔接，更喜欢按原计划走',
-      optionB: '觉得挺有新鲜感，只要新提议有意思，随时改道反而像意外惊喜',
+      prompt: '说好的周末出门安排，临走前一小时突然有人提议换去完全不同的地方，你会：',
+      optionA: '心里一下觉着打乱了原步调，还得重新算路程和时间，更爱照旧安排走',
+      optionB: '觉着换个花样也挺有意思，只要新去处合心意，随时改主意反倒更轻松',
     },
   },
   {
@@ -381,9 +489,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'P',
     poleB: 'J',
     baseScenario: {
-      prompt: '看看自己平时常用的书桌或手机桌面，它多数时候呈现什么样貌？',
-      optionA: '随手顺着当前在做的事摆放，外表看着略随意但自己知道东西在哪',
-      optionB: '东西都有固定归位区，用完习惯放回原处，乱了会忍不住先收拾齐整',
+      prompt: '瞅瞅自己平时常用的书桌或随身手机桌面，它多数时候是什么样？',
+      optionA: '顺着这两天在忙的事随手摆放着，看着不算规整但自己伸手就能摸着',
+      optionB: '东西都有固定的归位区域，用完顺手放回原处，放齐了心里才真正痛快',
     },
   },
   {
@@ -393,9 +501,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'J',
     poleB: 'P',
     baseScenario: {
-      prompt: '要买一件价格不算低的大件用品，面对三个都不错的备选时，你会：',
-      optionA: '定好几个硬指标快速筛掉两款并果断下单，不想一直悬着耗神',
-      optionB: '先放进收藏夹再多看两天评测，保留切换余地直到实在需要才拍板',
+      prompt: '要买一件不算便宜的大件日用品，挑来挑去剩下三样都不错时，你会：',
+      optionA: '按几个硬条件果断筛掉两款赶紧买单，省得这事老悬在心上耗神',
+      optionB: '先放进收藏夹再多看两天评价，留着比较的余地直到急用才最终拍板',
     },
   },
   {
@@ -405,9 +513,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'P',
     poleB: 'J',
     baseScenario: {
-      prompt: '一天当中同时冒出三件不紧急的待办小事，你通常会怎么处理？',
-      optionA: '哪件此刻顺手或最有兴致就先做哪件，中间穿插着来也不介意',
-      optionB: '先在脑中或清单里排个顺序，勾掉一件再做下一件会更有掌控感',
+      prompt: '一天当中同时冒出三件都不算十万火急的琐碎小事，你通常怎么干？',
+      optionA: '手边哪件顺手或者眼下更有兴致就先干哪件，几件事穿插着干也不碍事',
+      optionB: '先在脑中或纸上排个一二三顺序，干完划掉一件再接下一件才觉着顺溜',
     },
   },
   {
@@ -417,9 +525,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'J',
     poleB: 'P',
     baseScenario: {
-      prompt: '出门前整理随身物品，你的常见习惯是：',
-      optionA: '前一晚就把要带的东西收好放门口，第二天出门前从容检查一遍',
-      optionB: '临出门前十分钟顺手往包里装，觉得常用的东西随手拿齐就够了',
+      prompt: '明天一早要出门办事，收拾随身包袋和衣物时你习惯：',
+      optionA: '前一晚睡前就把证件物品收齐搁在门边，第二天早起从容核对一遍',
+      optionB: '临出门前十几分钟顺手往包里装，觉得常用那几样随手拿齐也就够了',
     },
   },
   {
@@ -429,9 +537,9 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'P',
     poleB: 'J',
     baseScenario: {
-      prompt: '打开一本书或一部剧，看到一半发现另一部更吸引你时，你更常：',
-      optionA: '顺着当下兴趣切过去看新的，手里同时并行开着两三个坑很正常',
-      optionB: '习惯先把眼前这部看完画上句号，再开下一部以免心里总惦记着未完结',
+      prompt: '追一部剧或看一本书看到一半，正好碰上另一部更吸引你时，你更常：',
+      optionA: '顺着眼下兴致切过去先看新的，手里同时并着追看两三部也很平常',
+      optionB: '习惯先把眼前这部看到头画上句号，再开下一部免得心里老惦记半截',
     },
   },
   {
@@ -441,9 +549,45 @@ export const BASE_QUESTIONS: readonly BaseQuestion[] = [
     poleA: 'J',
     poleB: 'P',
     baseScenario: {
-      prompt: '和朋友约好下午三点在某处碰面，你的时间掌控习惯更像：',
-      optionA: '习惯把路程缓冲算足，宁愿早到五到十分钟等人也不想踩点赶路',
-      optionB: '按理想通行时间估算出发，偶尔路上耽搁几分钟也觉得在正常弹性内',
+      prompt: '和朋友约好下午三点在老地方碰面，你的守时习惯更像：',
+      optionA: '把路上的堵车余量算足，宁愿提前五到十分钟等人也不想踩点一路赶',
+      optionB: '按平时大差不差的路程时间出门，偶尔路上耽搁几分钟也觉着很正常',
+    },
+  },
+  {
+    id: 'jp-10',
+    dimension: 'JP',
+    weight: 3,
+    poleA: 'P',
+    poleB: 'J',
+    baseScenario: {
+      prompt: '趁着休息去大集或超市采买全家近几天要用的吃喝物件，你的逛法更像：',
+      optionA: '心里大概记两样紧缺的就出门，沿路转着看啥新鲜划算再顺手往筐里放',
+      optionB: '出门前就顺好要买的几大样，进场照着心里列的单子挨个拿齐免得漏掉',
+    },
+  },
+  {
+    id: 'jp-11',
+    dimension: 'JP',
+    weight: 2,
+    poleA: 'J',
+    poleB: 'P',
+    baseScenario: {
+      prompt: '发现家里有个小物件松了或者换季衣裳该收洗归整，你一般怎么处理？',
+      optionA: '找个近便空当一口气收拾利索，眼不见清静免得老像块心事搁在旁边',
+      optionB: '只要眼下不挡用就先这么摆着，哪天正好顺手腾出整块空闲再一道规整',
+    },
+  },
+  {
+    id: 'jp-12',
+    dimension: 'JP',
+    weight: 1,
+    poleA: 'P',
+    poleB: 'J',
+    baseScenario: {
+      prompt: '本来盘算好空闲那半天出门转转或晒晒被褥，偏赶上突然落雨变天，你会：',
+      optionA: '正好顺势改在家煮碗热汤面、歇着打个盹儿，干点啥都一样惬意自在',
+      optionB: '心里有点觉着原计划落了空，紧着把手里另几件该干的家务先往前挪一挪',
     },
   },
 ] as const;

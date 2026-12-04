@@ -1,4 +1,4 @@
-import type { PersonaId, PersonaMeta } from '@/domain/types';
+import type { EducationLevel, EducationMeta, PersonaId, PersonaMeta } from '@/domain/types';
 
 export const PERSONAS: readonly PersonaMeta[] = [
   {
@@ -40,4 +40,32 @@ export const PERSONA_MAP: Record<PersonaId, PersonaMeta> = {
 
 export function getPersonaMeta(personaId: PersonaId): PersonaMeta {
   return PERSONA_MAP[personaId];
+}
+
+export const EDUCATION_LEVELS: readonly EducationMeta[] = [
+  {
+    id: 'elementary',
+    label: '小学及以下',
+    description: '日常口语与家常情景，通俗易读',
+  },
+  {
+    id: 'secondary',
+    label: '中学',
+    description: '平实日常用语，轻阅读负荷',
+  },
+  {
+    id: 'higher',
+    label: '大专及以上',
+    description: '标准多元生活与工作场景',
+  },
+] as const;
+
+export const EDUCATION_MAP: Record<EducationLevel, EducationMeta> = {
+  elementary: EDUCATION_LEVELS[0],
+  secondary: EDUCATION_LEVELS[1],
+  higher: EDUCATION_LEVELS[2],
+};
+
+export function getEducationMeta(level: EducationLevel): EducationMeta {
+  return EDUCATION_MAP[level];
 }

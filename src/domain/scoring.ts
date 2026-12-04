@@ -4,6 +4,7 @@ import type {
   ChoiceLevel,
   DimensionId,
   DimensionScore,
+  EducationMeta,
   LedgerEntry,
   PersonaMeta,
   PersonaPortrait,
@@ -285,6 +286,7 @@ export function formatResultMarkdown(
   result: AssessmentResult,
   persona: PersonaMeta,
   portrait: PersonaPortrait,
+  education?: EducationMeta,
 ): string {
   const dimensionLines = result.dimensionList.map((score) => {
     const meta = DIMENSION_META[score.dimension];
@@ -292,9 +294,15 @@ export function formatResultMarkdown(
     return `- ${meta.code}：${score.firstPole} ${score.firstPercent}% / ${score.secondPole} ${score.secondPercent}%（净分 ${score.netScore > 0 ? `+${score.netScore}` : score.netScore}，有效满分 ${score.maxPossibleScore}，计入 ${score.answeredCount}/9 题${tieTag}）`;
   });
 
+  const contextParts = [`身份语境：${persona.label}`];
+  if (education) {
+    contextParts.push(`语言场景：${education.label}`);
+  }
+  contextParts.push(`有效作答 ${result.answeredCount} 题`, `跳过 ${result.skippedCount} 题`);
+
   return [
     `# ${result.typeCode} · ${portrait.title}`,
-    `身份语境：${persona.label}｜有效作答 ${result.answeredCount} 题｜跳过 ${result.skippedCount} 题`,
+    contextParts.join('｜'),
     '',
     '## 四维度分布',
     ...dimensionLines,

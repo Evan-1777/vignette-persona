@@ -4,6 +4,14 @@ export type Pole = 'E' | 'I' | 'S' | 'N' | 'T' | 'F' | 'J' | 'P';
 
 export type PersonaId = 'workplace' | 'student' | 'homemaker' | 'youth';
 
+export type EducationLevel = 'elementary' | 'secondary' | 'higher';
+
+export interface EducationMeta {
+  id: EducationLevel;
+  label: string;
+  description: string;
+}
+
 export type ChoiceLevel = 'strongA' | 'leanA' | 'leanB' | 'strongB';
 
 export type QuestionWeight = 1 | 2 | 3;
@@ -27,8 +35,10 @@ export interface ResolvedQuestion extends BaseQuestion {
   orderIndex: number;
   scenario: ScenarioCopy;
   isOverridden: boolean;
-  source: 'base' | PersonaId;
+  source: 'base' | PersonaId | EducationLevel;
 }
+
+export type EducationOverrideMap = Partial<Record<EducationLevel, Record<string, ScenarioCopy>>>;
 
 export type AnswerRecord =
   | {
@@ -63,7 +73,7 @@ export interface LedgerEntry {
   questionId: string;
   dimension: DimensionId;
   scenario: ScenarioCopy;
-  source: 'base' | PersonaId;
+  source: 'base' | PersonaId | EducationLevel;
   isOverridden: boolean;
   poleA: Pole;
   poleB: Pole;
@@ -88,6 +98,8 @@ export interface AssessmentResult {
 
 export interface ActiveSession {
   personaId: PersonaId;
+  educationLevel: EducationLevel;
+  questionIds: string[];
   currentIndex: number;
   answers: Record<string, AnswerRecord>;
   startedAt: number;
@@ -97,6 +109,7 @@ export interface ActiveSession {
 export interface CompletedRecord {
   id: string;
   personaId: PersonaId;
+  educationLevel: EducationLevel;
   completedAt: number;
   answers: Record<string, AnswerRecord>;
   result: AssessmentResult;

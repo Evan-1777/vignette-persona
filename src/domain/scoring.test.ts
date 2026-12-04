@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { getEducationMeta, getPersonaMeta } from '@/data/personas';
+import { getPersonaPortrait } from '@/data/portraits';
 import { getInterleavedQuestions } from '@/data/questionBank';
 import {
   calculateAssessmentResult,
@@ -6,6 +8,7 @@ import {
   canSkipQuestion,
   computeQuestionContribution,
   DIMENSIONS,
+  formatResultMarkdown,
   getDimensionSkipUsage,
   MAX_SKIPS_PER_DIMENSION,
 } from '@/domain/scoring';
@@ -177,5 +180,13 @@ describe('scoring engine', () => {
         .reduce((acc, entry) => acc + entry.signedDelta, 0);
       expect(ledgerSum).toBe(result.dimensions[dim].netScore);
     }
+
+    const markdown = formatResultMarkdown(
+      result,
+      getPersonaMeta('workplace'),
+      getPersonaPortrait(result.typeCode, 'workplace'),
+      getEducationMeta('elementary'),
+    );
+    expect(markdown).toContain('身份语境：职场人｜语言场景：小学及以下');
   });
 });

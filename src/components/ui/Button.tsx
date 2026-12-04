@@ -43,7 +43,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ref={ref}
       type={type}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap select-none transition-all duration-150',
+        'inline-flex items-center justify-center whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150',
         'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40 cursor-pointer',
         VARIANT_CLASSES[variant],
         variant === 'icon' ? ICON_SIZE_CLASSES[size] : SIZE_CLASSES[size],

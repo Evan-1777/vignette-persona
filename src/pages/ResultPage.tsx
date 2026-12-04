@@ -7,7 +7,7 @@ import { ScoringLedger } from '@/components/result/ScoringLedger';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { IconButton } from '@/components/ui/IconButton';
-import { getPersonaMeta } from '@/data/personas';
+import { getEducationMeta, getPersonaMeta } from '@/data/personas';
 import { getPersonaPortrait } from '@/data/portraits';
 import { formatResultMarkdown } from '@/domain/scoring';
 import { cn } from '@/lib/cn';
@@ -46,10 +46,11 @@ export function ResultPage() {
   }
 
   const persona = getPersonaMeta(record.personaId);
+  const education = getEducationMeta(record.educationLevel);
   const portrait = getPersonaPortrait(record.result.typeCode, record.personaId);
 
   const handleCopySummary = async () => {
-    const markdown = formatResultMarkdown(record.result, persona, portrait);
+    const markdown = formatResultMarkdown(record.result, persona, portrait, education);
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(markdown);
@@ -68,7 +69,7 @@ export function ResultPage() {
   };
 
   const handleRetest = () => {
-    startSession(record.personaId);
+    startSession(record.personaId, record.educationLevel);
     navigate('/quiz');
   };
 
@@ -81,14 +82,19 @@ export function ResultPage() {
         />
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium',
-                PERSONA_TINT_CLASSES[persona.id],
-              )}
-            >
-              <PersonaIcon name={persona.iconName} className="h-3.5 w-3.5" />
-              <span>{persona.label}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium',
+                  PERSONA_TINT_CLASSES[persona.id],
+                )}
+              >
+                <PersonaIcon name={persona.iconName} className="h-3.5 w-3.5" />
+                <span>{persona.label}</span>
+              </div>
+              <span className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-well)] px-2.5 py-1 text-xs font-medium text-[var(--label-secondary)]">
+                {education.label}
+              </span>
             </div>
             <div className="mt-3.5 flex flex-wrap items-baseline gap-3">
               <h1

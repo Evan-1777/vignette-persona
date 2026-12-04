@@ -72,7 +72,7 @@ export function TopBar() {
 
   return (
     <>
-      <header className="glass-toolbar sticky top-0 z-30 w-full">
+      <header className="glass-toolbar sticky top-0 z-30 w-full shrink-0">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-2 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             {!isHome && (

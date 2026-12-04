@@ -57,7 +57,7 @@ export function QuestionJumpPopover({ open, onOpenChange }: QuestionJumpPopoverP
         <span>当前 Q{String(currentIndex + 1).padStart(2, '0')}</span>
       </div>
 
-      <div className="grid grid-cols-6 gap-2" role="grid" aria-label="36 题快速跳转网格">
+      <div className="grid grid-cols-6 gap-2" role="grid" aria-label={`${total} 题快速跳转网格`}>
         {activeQuestions.map((question, index) => {
           const answer = answers[question.id];
           const isCurrent = index === currentIndex;

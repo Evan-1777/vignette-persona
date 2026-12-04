@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { CenterAxisTrack } from '@/components/ui/CenterAxisTrack';
-import { getPersonaMeta } from '@/data/personas';
+import { formatQuestionSource } from '@/data/questionBank';
 import {
   calculateDimensionScore,
   CHOICE_LABELS,
@@ -29,10 +29,7 @@ export function TransparentInspector({
   const answer = answers[question.id];
   const contribution = computeQuestionContribution(question, answer);
   const dimScore = calculateDimensionScore(questions, answers, question.dimension);
-  const sourceLabel =
-    question.source === 'base'
-      ? '通用基准'
-      : `场景覆写 · ${getPersonaMeta(question.source).label}`;
+  const sourceLabel = formatQuestionSource(question.source);
 
   const w = question.weight;
   const isFirstSide = dimScore.netScore >= 0;

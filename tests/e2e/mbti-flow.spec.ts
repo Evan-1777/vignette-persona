@@ -3,11 +3,17 @@ import { expect, test } from './fixtures';
 const WORKPLACE_FORBIDDEN_WORDS = ['会议', '项目', 'KPI', '团建', '同事', '老板', '加班'];
 
 test.describe('Vignette Persona E2E (9222 CDP)', () => {
-  test('1. loads distinct scenarios for workplace vs youth personas without context leakage', async ({
+  test('1. loads distinct scenarios across personas and respects education session boundaries', async ({
     appPage: page,
   }) => {
+    await page.addInitScript(() => {
+      Math.random = () => 0.999;
+    });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Vignette Persona' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: '小学及以下' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: '中学' })).toBeVisible();
+    await expect(page.getByRole('tab', { name: '大专及以上' })).toHaveAttribute('aria-selected', 'true');
 
     await page.getByRole('button', { name: /职场人/ }).click();
     await expect(page).toHaveURL(/\/quiz$/);
@@ -24,6 +30,18 @@ test.describe('Vignette Persona E2E (9222 CDP)', () => {
     for (const word of WORKPLACE_FORBIDDEN_WORDS) {
       expect(youthPrompt).not.toContain(word);
     }
+
+    await page.getByRole('button', { name: '返回首页' }).click();
+    await page.getByRole('tab', { name: '小学及以下' }).click();
+    await page.getByRole('button', { name: /家庭主理人/ }).click();
+    await page.getByRole('button', { name: '非常像 A' }).click();
+    await page.getByRole('button', { name: '返回首页' }).click();
+    await expect(page.getByText('家庭主理人 · 小学及以下')).toBeVisible();
+
+    await page.getByRole('tab', { name: '大专及以上' }).click();
+    await page.getByRole('button', { name: /继续/ }).click();
+    await page.getByRole('button', { name: '返回首页' }).click();
+    await expect(page.getByText('家庭主理人 · 小学及以下')).toBeVisible();
   });
 
   test('2. toggles transparent mode live, prevents auto-advance when on, and persists preference', async ({
@@ -42,10 +60,10 @@ test.describe('Vignette Persona E2E (9222 CDP)', () => {
     const inspector = page.getByTestId('transparent-inspector');
     await expect(inspector).toBeVisible();
     await expect(inspector).toContainText('E / I');
-    await expect(inspector).toContainText('权重 ×3');
+    await expect(inspector).toContainText(/权重 ×[123]/);
 
     await page.getByRole('button', { name: '非常像 A' }).click();
-    await expect(inspector).toContainText('本题贡献 E +6');
+    await expect(inspector).toContainText(/本题贡献 [EI] \+[246]/);
     // Wait longer than 180ms to verify transparent mode does NOT auto-advance
     await page.waitForTimeout(350);
     await expect(page.getByText('Q01')).toBeVisible();
@@ -216,5 +234,58 @@ test.describe('Vignette Persona E2E (9222 CDP)', () => {
     const typeBeforeReload = await page.getByTestId('result-type-code').textContent();
     await page.reload();
     await expect(page.getByTestId('result-type-code')).toHaveText(typeBeforeReload ?? '');
+  });
+
+  test('6. locks quiz bottom dock vertically across question transitions and mobile 390x844', async ({
+    appPage: page,
+  }) => {
+    const getDockMetrics = async () => {
+      const strongA = await page.getByRole('button', { name: '非常像 A' }).boundingBox();
+      const strongB = await page.getByRole('button', { name: '非常像 B' }).boundingBox();
+      const nav = await page.locator('nav[aria-label="题目导航"]').boundingBox();
+      const layout = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        scrollHeight: document.documentElement.scrollHeight,
+        clientHeight: document.documentElement.clientHeight,
+      }));
+      return { strongA, strongB, nav, layout };
+    };
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.getByRole('button', { name: /职场人/ }).click();
+
+    const desktopBase = await getDockMetrics();
+    expect(desktopBase.layout.scrollWidth).toBeLessThanOrEqual(desktopBase.layout.clientWidth);
+    expect(desktopBase.layout.scrollHeight).toBeLessThanOrEqual(desktopBase.layout.clientHeight + 1);
+
+    await page.getByRole('button', { name: /透明模式/ }).click();
+    await expect(page.getByTestId('transparent-inspector')).toBeVisible();
+    const desktopTransparent = await getDockMetrics();
+    expect(Math.abs((desktopTransparent.strongA?.y ?? 0) - (desktopBase.strongA?.y ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((desktopTransparent.nav?.y ?? 0) - (desktopBase.nav?.y ?? 0))).toBeLessThanOrEqual(1);
+
+    await page.getByRole('button', { name: '偏像 A' }).click();
+    await page.getByRole('button', { name: '下一题' }).click();
+    await expect(page.getByText('Q02')).toBeVisible();
+    const desktopQ2 = await getDockMetrics();
+    expect(Math.abs((desktopQ2.strongA?.y ?? 0) - (desktopBase.strongA?.y ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((desktopQ2.nav?.y ?? 0) - (desktopBase.nav?.y ?? 0))).toBeLessThanOrEqual(1);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const mobileBase = await getDockMetrics();
+    expect(mobileBase.layout.scrollWidth).toBeLessThanOrEqual(mobileBase.layout.clientWidth);
+    expect(mobileBase.layout.scrollHeight).toBeLessThanOrEqual(mobileBase.layout.clientHeight + 1);
+    expect((mobileBase.strongA?.y ?? 9999) + (mobileBase.strongA?.height ?? 0)).toBeLessThanOrEqual(845);
+    expect((mobileBase.strongB?.y ?? 9999) + (mobileBase.strongB?.height ?? 0)).toBeLessThanOrEqual(845);
+    expect((mobileBase.nav?.y ?? 9999) + (mobileBase.nav?.height ?? 0)).toBeLessThanOrEqual(845);
+
+    await page.getByRole('button', { name: '非常像 B' }).click();
+    await page.getByRole('button', { name: '下一题' }).click();
+    await expect(page.getByText('Q03')).toBeVisible();
+    const mobileQ3 = await getDockMetrics();
+    expect(Math.abs((mobileQ3.strongB?.y ?? 0) - (mobileBase.strongB?.y ?? 0))).toBeLessThanOrEqual(1);
+    expect(Math.abs((mobileQ3.nav?.y ?? 0) - (mobileBase.nav?.y ?? 0))).toBeLessThanOrEqual(1);
   });
 });

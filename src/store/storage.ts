@@ -1,8 +1,10 @@
+import { getDefaultQuestionIds, isValidQuestionIds } from '@/data/questionBank';
 import type {
   ActiveSession,
   AnswerRecord,
   AssessmentResult,
   CompletedRecord,
+  EducationLevel,
   PersonaId,
 } from '@/domain/types';
 
@@ -14,6 +16,7 @@ export interface PersistedState {
   version: typeof STORAGE_VERSION;
   preferences: {
     transparentMode: boolean;
+    educationLevel: EducationLevel;
   };
   activeSession: ActiveSession | null;
   history: CompletedRecord[];
@@ -24,6 +27,7 @@ export function createDefaultState(): PersistedState {
     version: STORAGE_VERSION,
     preferences: {
       transparentMode: false,
+      educationLevel: 'higher',
     },
     activeSession: null,
     history: [],
@@ -35,6 +39,12 @@ const VALID_PERSONAS: ReadonlySet<string> = new Set([
   'student',
   'homemaker',
   'youth',
+]);
+
+const VALID_EDUCATION_LEVELS: ReadonlySet<string> = new Set([
+  'elementary',
+  'secondary',
+  'higher',
 ]);
 
 const VALID_CHOICES: ReadonlySet<string> = new Set([
@@ -50,6 +60,10 @@ function isRecordObject(value: unknown): value is Record<string, unknown> {
 
 function isValidPersonaId(value: unknown): value is PersonaId {
   return typeof value === 'string' && VALID_PERSONAS.has(value);
+}
+
+export function isValidEducationLevel(value: unknown): value is EducationLevel {
+  return typeof value === 'string' && VALID_EDUCATION_LEVELS.has(value);
 }
 
 function isValidAnswerRecord(value: unknown): value is AnswerRecord {
@@ -77,11 +91,18 @@ function sanitizeActiveSession(raw: unknown): ActiveSession | null {
   if (!isRecordObject(raw)) return null;
   if (!isValidPersonaId(raw.personaId)) return null;
   if (typeof raw.currentIndex !== 'number' || !Number.isInteger(raw.currentIndex)) return null;
-  const clampedIndex = Math.max(0, Math.min(35, raw.currentIndex));
+  const educationLevel = isValidEducationLevel(raw.educationLevel) ? raw.educationLevel : 'higher';
+  const questionIds = isValidQuestionIds(raw.questionIds)
+    ? raw.questionIds
+    : getDefaultQuestionIds();
+  const maxIndex = Math.max(0, questionIds.length - 1);
+  const clampedIndex = Math.max(0, Math.min(maxIndex, raw.currentIndex));
   const startedAt = typeof raw.startedAt === 'number' && Number.isFinite(raw.startedAt) ? raw.startedAt : Date.now();
   const updatedAt = typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) ? raw.updatedAt : startedAt;
   return {
     personaId: raw.personaId,
+    educationLevel,
+    questionIds,
     currentIndex: clampedIndex,
     answers: sanitizeAnswers(raw.answers),
     startedAt,
@@ -107,9 +128,13 @@ function sanitizeHistory(raw: unknown): CompletedRecord[] {
     if (!isValidPersonaId(item.personaId)) continue;
     if (typeof item.completedAt !== 'number' || !Number.isFinite(item.completedAt)) continue;
     if (!isValidAssessmentResult(item.result)) continue;
+    const educationLevel = isValidEducationLevel(item.educationLevel)
+      ? item.educationLevel
+      : 'higher';
     valid.push({
       id: item.id,
       personaId: item.personaId,
+      educationLevel,
       completedAt: item.completedAt,
       answers: sanitizeAnswers(item.answers),
       result: item.result,
@@ -135,10 +160,14 @@ export function loadState(storage?: Pick<Storage, 'getItem'>): PersistedState {
       isRecordObject(parsed.preferences) && typeof parsed.preferences.transparentMode === 'boolean'
         ? parsed.preferences.transparentMode
         : false;
+    const educationLevel =
+      isRecordObject(parsed.preferences) && isValidEducationLevel(parsed.preferences.educationLevel)
+        ? parsed.preferences.educationLevel
+        : 'higher';
 
     return {
       version: STORAGE_VERSION,
-      preferences: { transparentMode },
+      preferences: { transparentMode, educationLevel },
       activeSession: sanitizeActiveSession(parsed.activeSession),
       history: sanitizeHistory(parsed.history),
     };

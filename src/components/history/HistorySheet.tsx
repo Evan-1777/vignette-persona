@@ -4,7 +4,7 @@ import { PersonaIcon } from '@/components/PersonaIcon';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { IconButton } from '@/components/ui/IconButton';
-import { getPersonaMeta } from '@/data/personas';
+import { getEducationMeta, getPersonaMeta } from '@/data/personas';
 import { getPersonaPortrait } from '@/data/portraits';
 import { cn } from '@/lib/cn';
 import { useAssessment } from '@/store/AssessmentContext';
@@ -64,6 +64,7 @@ export function HistorySheet({
         <ul className="space-y-2.5">
           {history.map((record) => {
             const persona = getPersonaMeta(record.personaId);
+            const education = getEducationMeta(record.educationLevel);
             const portrait = getPersonaPortrait(record.result.typeCode, record.personaId);
             const isActiveRecord = activeResultId === record.id;
 
@@ -105,8 +106,8 @@ export function HistorySheet({
                           className="h-3 w-3 shrink-0 text-[var(--label-secondary)]"
                         />
                         <span className="truncate">
-                          {persona.label} · {formatTimestamp(record.completedAt)} ·{' '}
-                          {record.result.answeredCount}/36 题
+                          {persona.label} · {education.label} · {formatTimestamp(record.completedAt)} ·{' '}
+                          {record.result.answeredCount}/{record.result.totalQuestions} 题
                         </span>
                       </div>
                     </div>

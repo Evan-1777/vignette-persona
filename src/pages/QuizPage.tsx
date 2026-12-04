@@ -16,6 +16,8 @@ import { cn } from '@/lib/cn';
 import { useAssessment } from '@/store/AssessmentContext';
 
 const CHOICE_LEVELS: readonly ChoiceLevel[] = ['strongA', 'leanA', 'leanB', 'strongB'] as const;
+const SIDE_A_LEVELS: readonly ChoiceLevel[] = ['strongA', 'leanA'] as const;
+const SIDE_B_LEVELS: readonly ChoiceLevel[] = ['leanB', 'strongB'] as const;
 const AUTO_ADVANCE_MS = 180;
 
 function StrengthGlyph({ strong, selected }: { strong: boolean; selected: boolean }) {
@@ -212,31 +214,68 @@ export function QuizPage() {
   const isSideA = selectedLevel === 'strongA' || selectedLevel === 'leanA';
   const isSideB = selectedLevel === 'strongB' || selectedLevel === 'leanB';
 
-  return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-6 sm:px-6 sm:py-9">
-      <div className="space-y-4">
-        <motion.div
-          key={currentQuestion.id}
-          initial={{ opacity: 0, x: navState.direction * 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+  const renderChoiceButton = (level: ChoiceLevel, index: number) => {
+    const isSelected = selectedLevel === level;
+    const isStrong = level === 'strongA' || level === 'strongB';
+    return (
+      <button
+        key={level}
+        type="button"
+        aria-pressed={isSelected}
+        onClick={() => handleChoose(level)}
+        className={cn(
+          'relative flex h-12 items-center justify-center gap-1.5 rounded-[13px] border px-3 text-sm transition-[background-color,border-color,color,box-shadow,transform] duration-150 touch-manipulation select-none active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-card)] cursor-pointer',
+          isSelected
+            ? isStrong
+              ? 'border-[var(--accent)] bg-[var(--accent)] font-semibold text-[var(--accent-foreground)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(0,113,227,0.24)]'
+              : 'border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent-soft)]'
+            : 'border-[var(--border-subtle)] bg-[var(--surface-card)] font-medium text-[var(--label-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-well)]',
+        )}
+      >
+        <StrengthGlyph strong={isStrong} selected={isSelected} />
+        <span>{CHOICE_LABELS[level]}</span>
+        <kbd
+          aria-hidden="true"
+          className={cn(
+            'tabular-nums pointer-events-none absolute top-1.5 right-1.5 hidden sm:inline-flex h-4 min-w-4 items-center justify-center rounded px-1 font-mono text-[10px] font-medium',
+            isSelected && isStrong
+              ? 'bg-white/20 text-white'
+              : isSelected
+                ? 'bg-[var(--accent)]/15 text-[var(--accent-text)]'
+                : 'bg-[var(--surface-well)] text-[var(--label-tertiary)]',
+          )}
         >
-          <Card className="p-5 sm:p-7">
+          {index + 1}
+        </kbd>
+      </button>
+    );
+  };
+
+  return (
+    <main className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col overflow-hidden px-4 pt-3 sm:px-6 sm:pt-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
+        <Card className="p-4 sm:p-6">
+          <motion.div
+            key={currentQuestion.id}
+            initial={{ opacity: 0, x: navState.direction * 10 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+          >
             <div className="tabular-nums text-xs font-medium tracking-wider text-[var(--label-tertiary)]">
               Q{String(currentQuestion.orderIndex).padStart(2, '0')}
             </div>
 
             <h1
               data-testid="question-prompt"
-              className="mt-2.5 text-lg sm:text-xl font-semibold leading-snug tracking-tight text-[var(--label-primary)]"
+              className="mt-2 text-lg sm:text-xl font-semibold leading-snug tracking-tight text-[var(--label-primary)]"
             >
               {currentQuestion.scenario.prompt}
             </h1>
 
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 sm:items-stretch">
               <div
                 className={cn(
-                  'rounded-[14px] border p-4 transition-all duration-150',
+                  'flex flex-col rounded-[14px] border p-3.5 sm:p-4 transition-all duration-150',
                   isSideA
                     ? 'border-[var(--accent)]/55 bg-[var(--accent-softer)] shadow-[inset_0_0_0_1px_var(--accent-soft)]'
                     : 'border-[var(--border-subtle)] bg-[var(--surface-well)]',
@@ -244,7 +283,7 @@ export function QuizPage() {
               >
                 <div
                   className={cn(
-                    'inline-flex h-6 w-6 items-center justify-center rounded-md border text-xs font-semibold transition-colors',
+                    'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-semibold transition-colors',
                     isSideA
                       ? 'border-transparent bg-[var(--accent)] text-[var(--accent-foreground)]'
                       : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--label-primary)]',
@@ -252,14 +291,14 @@ export function QuizPage() {
                 >
                   A
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--label-primary)]">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--label-primary)]">
                   {currentQuestion.scenario.optionA}
                 </p>
               </div>
 
               <div
                 className={cn(
-                  'rounded-[14px] border p-4 transition-all duration-150',
+                  'flex flex-col rounded-[14px] border p-3.5 sm:p-4 transition-all duration-150',
                   isSideB
                     ? 'border-[var(--accent)]/55 bg-[var(--accent-softer)] shadow-[inset_0_0_0_1px_var(--accent-soft)]'
                     : 'border-[var(--border-subtle)] bg-[var(--surface-well)]',
@@ -267,7 +306,7 @@ export function QuizPage() {
               >
                 <div
                   className={cn(
-                    'inline-flex h-6 w-6 items-center justify-center rounded-md border text-xs font-semibold transition-colors',
+                    'inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border text-xs font-semibold transition-colors',
                     isSideB
                       ? 'border-transparent bg-[var(--accent)] text-[var(--accent-foreground)]'
                       : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--label-primary)]',
@@ -275,60 +314,47 @@ export function QuizPage() {
                 >
                   B
                 </div>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--label-primary)]">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--label-primary)]">
                   {currentQuestion.scenario.optionB}
                 </p>
               </div>
             </div>
+          </motion.div>
+        </Card>
 
-            <div
-              role="group"
-              aria-label="倾向选择"
-              className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
-            >
-              {CHOICE_LEVELS.map((level, index) => {
-                const isSelected = selectedLevel === level;
-                const isStrong = level === 'strongA' || level === 'strongB';
-                return (
-                  <button
-                    key={level}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => handleChoose(level)}
-                    className={cn(
-                      'relative flex min-h-12 items-center justify-center gap-1.5 rounded-[13px] border px-3 py-2.5 text-sm font-medium transition-all duration-150 active:scale-[0.98] cursor-pointer',
-                      isSelected
-                        ? isStrong
-                          ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-foreground)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_rgba(0,113,227,0.22)]'
-                          : 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-2xs'
-                        : 'border-[var(--border-subtle)] bg-[var(--surface-card)] text-[var(--label-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-well)]',
-                    )}
-                  >
-                    <StrengthGlyph strong={isStrong} selected={isSelected} />
-                    <span>{CHOICE_LABELS[level]}</span>
-                    <kbd
-                      aria-hidden="true"
-                      className={cn(
-                        'tabular-nums pointer-events-none absolute top-1.5 right-1.5 hidden sm:inline-flex h-4 min-w-4 items-center justify-center rounded px-1 font-mono text-[10px] font-medium',
-                        isSelected && isStrong
-                          ? 'bg-white/20 text-white'
-                          : isSelected
-                            ? 'bg-[var(--accent)]/15 text-[var(--accent-text)]'
-                            : 'bg-[var(--surface-well)] text-[var(--label-tertiary)]',
-                      )}
-                    >
-                      {index + 1}
-                    </kbd>
-                  </button>
-                );
-              })}
+        <AnimatePresence initial={false}>
+          {transparentMode && (
+            <div className="mt-3">
+              <TransparentInspector
+                question={currentQuestion}
+                questions={activeQuestions}
+                answers={activeSession.answers}
+              />
             </div>
-          </Card>
-        </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div
+        data-testid="quiz-bottom-dock"
+        className="shrink-0 space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--surface-glass)] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl"
+      >
+        <div
+          role="group"
+          aria-label="倾向选择"
+          className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3.5"
+        >
+          <div className="grid grid-cols-2 gap-2">
+            {SIDE_A_LEVELS.map((level) => renderChoiceButton(level, CHOICE_LEVELS.indexOf(level)))}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {SIDE_B_LEVELS.map((level) => renderChoiceButton(level, CHOICE_LEVELS.indexOf(level)))}
+          </div>
+        </div>
 
         <nav
           aria-label="题目导航"
-          className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 shadow-[var(--highlight-surface),var(--shadow-card)]"
+          className="flex min-h-[54px] items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-2 shadow-[var(--highlight-surface),var(--shadow-card)]"
         >
           <IconButton
             label="上一题"
@@ -345,7 +371,7 @@ export function QuizPage() {
             aria-pressed={isSkipped}
             onClick={handleSkip}
             className={cn(
-              'tabular-nums border',
+              'tabular-nums whitespace-nowrap border',
               isSkipped
                 ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent-text)]'
                 : 'border-[var(--border-subtle)] text-[var(--label-secondary)]',
@@ -367,6 +393,7 @@ export function QuizPage() {
               size="sm"
               disabled={currentAnswer === undefined && !allHandled}
               onClick={handleFinishOrJump}
+              className="whitespace-nowrap"
             >
               {allHandled ? '查看结果' : '前往未答题'}
             </Button>
@@ -380,16 +407,6 @@ export function QuizPage() {
             />
           )}
         </nav>
-
-        <AnimatePresence initial={false}>
-          {transparentMode && (
-            <TransparentInspector
-              question={currentQuestion}
-              questions={activeQuestions}
-              answers={activeSession.answers}
-            />
-          )}
-        </AnimatePresence>
       </div>
     </main>
   );
